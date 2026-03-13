@@ -1,0 +1,3237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Claude Ads | Ultimate Data Dashboard</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+
+        :root {
+            --primary: #6366f1;
+            --secondary: #64748b;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --bg: #0f172a;
+            --card-bg: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: #334155;
+            
+            --google: #4285F4;
+            --meta: #0668E1;
+            --linkedin: #0A66C2;
+            --tiktok: #EE1D52;
+            --microsoft: #00A1F1;
+            --benchmarks: #8b5cf6;
+        }
+
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: var(--bg); color: var(--text-main); margin: 0; line-height: 1.6; }
+        .container { max-width: 1600px; margin: 0 auto; padding: 2rem; }
+
+        header { margin-bottom: 2rem; }
+        h1 { margin: 0; font-size: 2.5rem; font-weight: 800; background: linear-gradient(to right, #818cf8, #c084fc); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .subtitle { color: var(--text-muted); font-size: 1.1rem; }
+
+        /* Tabs Navigation */
+        .tabs-nav { display: flex; gap: 0.5rem; margin-bottom: 2rem; overflow-x: auto; padding-bottom: 1rem; position: sticky; top: 0; background: var(--bg); z-index: 100; padding-top: 1rem; border-bottom: 1px solid var(--border); }
+        .tab-btn {
+            padding: 0.75rem 1.5rem; border-radius: 12px; background: rgba(15, 23, 42, 0.5); border: 1px solid var(--border);
+            color: var(--text-muted); font-weight: 700; cursor: pointer; transition: all 0.2s ease; white-space: nowrap; font-size: 0.95rem;
+        }
+        .tab-btn.active { background: var(--primary); color: white; border-color: var(--primary); box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3); }
+
+        .platform-content { display: none; }
+        .platform-content.active { display: block; animation: fadeIn 0.4s ease-out; }
+
+        /* Tables & Data */
+        table { width: 100%; border-collapse: collapse; margin-bottom: 2rem; background: var(--card-bg); border-radius: 12px; overflow: hidden; font-size: 0.85rem; }
+        th, td { padding: 1rem; text-align: left; border-bottom: 1px solid var(--border); }
+        th { background: rgba(15, 23, 42, 0.8); color: var(--text-muted); font-weight: 700; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.05em; }
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: rgba(255, 255, 255, 0.02); }
+
+        .check-id { font-family: 'JetBrains Mono', monospace; font-weight: 700; color: var(--primary); }
+        .check-name { font-weight: 600; font-size: 0.95rem; color: #fff; }
+        
+        .sev-tag { font-size: 0.65rem; font-weight: 800; text-transform: uppercase; padding: 4px 8px; border-radius: 6px; border: 1px solid currentColor; display: inline-block; text-align: center; min-width: 60px; }
+        .tag-critical { color: var(--danger); background: rgba(239, 68, 68, 0.1); }
+        .tag-high { color: var(--warning); background: rgba(245, 158, 11, 0.1); }
+        .tag-medium { color: var(--primary); background: rgba(99, 102, 241, 0.1); }
+        .tag-low { color: var(--secondary); background: rgba(100, 116, 139, 0.1); }
+
+        .val-pass { color: var(--success); font-weight: 600; }
+        .val-warn { color: var(--warning); font-weight: 600; }
+        .val-fail { color: var(--danger); font-weight: 600; }
+
+        .category-title { font-size: 1.5rem; font-weight: 800; margin-top: 3rem; margin-bottom: 1rem; color: var(--text-main); display: flex; align-items: center; gap: 1rem; }
+        .category-badge { font-size: 0.8rem; background: var(--border); color: var(--text-muted); padding: 4px 12px; border-radius: 20px; }
+
+        .markdown-body { background: var(--card-bg); padding: 2rem; border-radius: 12px; border: 1px solid var(--border); }
+        .markdown-body h2 { color: var(--primary); margin-top: 2rem; }
+        .markdown-body h3 { color: var(--text-main); }
+        .markdown-body table { margin-top: 1rem; }
+        .markdown-body table th { background: rgba(99, 102, 241, 0.1); color: var(--primary); }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        ::-webkit-scrollbar { height: 8px; width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg); }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>Claude Ads: Data Intelligence Hub</h1>
+        <p class="subtitle">Complete audit variables, thresholds, and industry benchmarks.</p>
+    </header>
+
+    <div class="tabs-nav" id="tabs-nav">
+<button class="tab-btn active" data-target="google" style="border-bottom-color: #4285F4">Google Ads</button>
+<button class="tab-btn " data-target="meta" style="border-bottom-color: #0668E1">Meta Ads</button>
+<button class="tab-btn " data-target="linkedin" style="border-bottom-color: #0A66C2">LinkedIn Ads</button>
+<button class="tab-btn " data-target="tiktok" style="border-bottom-color: #EE1D52">TikTok Ads</button>
+<button class="tab-btn " data-target="microsoft" style="border-bottom-color: #00A1F1">Microsoft Ads</button>
+<button class="tab-btn" data-target="benchmarks" style="border-bottom-color: var(--benchmarks)">Industry Benchmarks</button>
+<button class="tab-btn" data-target="specs" style="border-bottom-color: var(--benchmarks)">Platform Specs</button>
+</div>
+
+<div class="platform-content active" id="google">
+<h2 class="category-title" style="color:#4285F4">Conversion Tracking <span class="category-badge">11 Checks</span></h2>
+<table>
+<thead><tr><th width="5%">ID</th><th width="20%">Check</th><th width="10%">Severity</th><th width="21%">Pass Condition</th><th width="21%">Warning Condition</th><th width="21%">Fail Condition</th></tr></thead>
+<tbody>
+<tr>
+                    <td><span class="check-id">G42</span></td>
+                    <td><span class="check-name">Conversion actions defined</span></td>
+                    <td><span class="sev-tag tag-critical">Critical</span></td>
+                    <td class="val-pass">≥1 primary conversion action configured</td>
+                    <td class="val-warn">—</td>
+                    <td class="val-fail">No active conversion actions</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">G43</span></td>
+                    <td><span class="check-name">Enhanced conversions enabled</span></td>
+                    <td><span class="sev-tag tag-critical">Critical</span></td>
+                    <td class="val-pass">Enhanced conversions active for primary conversions</td>
+                    <td class="val-warn">Enabled but not verified</td>
+                    <td class="val-fail">Not enabled</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">G44</span></td>
+                    <td><span class="check-name">Server-side tracking</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">Server-side GTM or Google Ads API conversion import active</td>
+                    <td class="val-warn">Planned but not deployed</td>
+                    <td class="val-fail">No server-side tracking</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">G45</span></td>
+                    <td><span class="check-name">Consent Mode v2 (EU/EEA)</span></td>
+                    <td><span class="sev-tag tag-critical">Critical</span></td>
+                    <td class="val-pass">Consent Mode v2 implemented with Advanced mode</td>
+                    <td class="val-warn">Basic mode only</td>
+                    <td class="val-fail">Not implemented (if serving EU/EEA)</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">G46</span></td>
+                    <td><span class="check-name">Conversion window appropriate</span></td>
+                    <td><span class="sev-tag tag-medium">Medium</span></td>
+                    <td class="val-pass">Window matches sales cycle (7d ecom, 30-90d B2B, 30d lead gen)</td>
+                    <td class="val-warn">Default 30d without validation</td>
+                    <td class="val-fail">Window mismatched to sales cycle</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">G47</span></td>
+                    <td><span class="check-name">Micro vs macro separation</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">Only macro conversions (Purchase, Lead) set as "Primary" for bidding</td>
+                    <td class="val-warn">Some micro events as Primary</td>
+                    <td class="val-fail">All events including micro (AddToCart, TimeOnSite) as Primary</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">G48</span></td>
+                    <td><span class="check-name">Attribution model</span></td>
+                    <td><span class="sev-tag tag-medium">Medium</span></td>
+                    <td class="val-pass">Data-driven attribution (DDA) selected</td>
+                    <td class="val-warn">Last Click (intentional)</td>
+                    <td class="val-fail">Rule-based model still active (deprecated Sep 2025)</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">G49</span></td>
+                    <td><span class="check-name">Conversion value assignment</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">Dynamic values for ecom; value rules for lead gen</td>
+                    <td class="val-warn">Static values assigned</td>
+                    <td class="val-fail">No conversion values</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">G-CT1</span></td>
+                    <td><span class="check-name">No duplicate counting</span></td>
+                    <td><span class="sev-tag tag-critical">Critical</span></td>
+                    <td class="val-pass">GA4 + Google Ads not double-counting same conversion</td>
+                    <td class="val-warn">—</td>
+                    <td class="val-fail">Both GA4 import and native tag counting same action</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">G-CT2</span></td>
+                    <td><span class="check-name">GA4 linked and flowing</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">GA4 property linked, data flowing correctly</td>
+                    <td class="val-warn">Linked but data discrepancies</td>
+                    <td class="val-fail">Not linked</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">G-CT3</span></td>
+                    <td><span class="check-name">Google Tag firing</span></td>
+                    <td><span class="sev-tag tag-critical">Critical</span></td>
+                    <td class="val-pass">gtag.js or GTM firing correctly on all pages</td>
+                    <td class="val-warn">Firing on most pages (>90%)</td>
+                    <td class="val-fail">Tag missing or broken on key pages</td>
+                </tr>
+</tbody></table>
+<h2 class="category-title" style="color:#4285F4">Wasted Spend / Negatives <span class="category-badge">8 Checks</span></h2>
+<table>
+<thead><tr><th width="5%">ID</th><th width="20%">Check</th><th width="10%">Severity</th><th width="21%">Pass Condition</th><th width="21%">Warning Condition</th><th width="21%">Fail Condition</th></tr></thead>
+<tbody>
+<tr>
+                    <td><span class="check-id">G13</span></td>
+                    <td><span class="check-name">Search term audit recency</span></td>
+                    <td><span class="sev-tag tag-critical">Critical</span></td>
+                    <td class="val-pass">Search terms reviewed within last 14 days</td>
+                    <td class="val-warn">Reviewed within 30 days</td>
+                    <td class="val-fail">Not reviewed in >30 days</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">G14</span></td>
+                    <td><span class="check-name">Negative keyword lists exist</span></td>
+                    <td><span class="sev-tag tag-critical">Critical</span></td>
+                    <td class="val-pass">≥3 theme-based lists (Competitor, Jobs, Free, Irrelevant)</td>
+                    <td class="val-warn">1-2 lists exist</td>
+                    <td class="val-fail">No negative keyword lists</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">G15</span></td>
+                    <td><span class="check-name">Account-level negatives applied</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">Negative lists applied at account or all-campaign level</td>
+                    <td class="val-warn">Applied to some campaigns only</td>
+                    <td class="val-fail">Not applied</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">G16</span></td>
+                    <td><span class="check-name">Wasted spend on irrelevant terms</span></td>
+                    <td><span class="sev-tag tag-critical">Critical</span></td>
+                    <td class="val-pass"><5% of spend on irrelevant search terms (last 30d)</td>
+                    <td class="val-warn">5-15% on irrelevant terms</td>
+                    <td class="val-fail">>15% on irrelevant terms</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">G17</span></td>
+                    <td><span class="check-name">Broad match + smart bidding pairing</span></td>
+                    <td><span class="sev-tag tag-critical">Critical</span></td>
+                    <td class="val-pass">No Broad Match keywords running on Manual CPC</td>
+                    <td class="val-warn">—</td>
+                    <td class="val-fail">Broad Match + Manual CPC active</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">G18</span></td>
+                    <td><span class="check-name">Close variant pollution</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">Exact/Phrase match not triggering irrelevant close variants</td>
+                    <td class="val-warn">Minor close variant issues</td>
+                    <td class="val-fail">Significant irrelevant close variant spend</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">G19</span></td>
+                    <td><span class="check-name">Search term visibility</span></td>
+                    <td><span class="sev-tag tag-medium">Medium</span></td>
+                    <td class="val-pass">>60% of search term spend is visible (not hidden)</td>
+                    <td class="val-warn">40-60% visible</td>
+                    <td class="val-fail"><40% visible</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">G-WS1</span></td>
+                    <td><span class="check-name">Zero-conversion keywords</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">No keywords with >100 clicks and 0 conversions</td>
+                    <td class="val-warn">1-3 such keywords</td>
+                    <td class="val-fail">>3 keywords with >100 clicks, 0 conversions</td>
+                </tr>
+</tbody></table>
+<h2 class="category-title" style="color:#4285F4">Account Structure <span class="category-badge">12 Checks</span></h2>
+<table>
+<thead><tr><th width="5%">ID</th><th width="20%">Check</th><th width="10%">Severity</th><th width="21%">Pass Condition</th><th width="21%">Warning Condition</th><th width="21%">Fail Condition</th></tr></thead>
+<tbody>
+<tr>
+                    <td><span class="check-id">G01</span></td>
+                    <td><span class="check-name">Campaign naming convention</span></td>
+                    <td><span class="sev-tag tag-medium">Medium</span></td>
+                    <td class="val-pass">Consistent pattern (e.g., [Brand]_[Type]_[Geo]_[Target])</td>
+                    <td class="val-warn">Partially consistent</td>
+                    <td class="val-fail">No naming convention</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">G02</span></td>
+                    <td><span class="check-name">Ad group naming convention</span></td>
+                    <td><span class="sev-tag tag-medium">Medium</span></td>
+                    <td class="val-pass">Matches campaign naming pattern</td>
+                    <td class="val-warn">Partially consistent</td>
+                    <td class="val-fail">No naming convention</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">G03</span></td>
+                    <td><span class="check-name">Single theme ad groups</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">Each ad group targets 1 keyword theme (≤10 keywords)</td>
+                    <td class="val-warn">11-20 keywords with consistent theme</td>
+                    <td class="val-fail">Ad groups with 20+ unrelated keywords (theme drift)</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">G04</span></td>
+                    <td><span class="check-name">Campaign count per objective</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">≤5 campaigns per funnel stage/objective</td>
+                    <td class="val-warn">6-8 campaigns per objective</td>
+                    <td class="val-fail">>8 campaigns per objective (fragmented)</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">G05</span></td>
+                    <td><span class="check-name">Brand vs Non-Brand separation</span></td>
+                    <td><span class="sev-tag tag-critical">Critical</span></td>
+                    <td class="val-pass">Brand and non-brand in separate campaigns</td>
+                    <td class="val-warn">—</td>
+                    <td class="val-fail">Brand and non-brand mixed in same campaign</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">G06</span></td>
+                    <td><span class="check-name">PMax present for eligible accounts</span></td>
+                    <td><span class="sev-tag tag-medium">Medium</span></td>
+                    <td class="val-pass">PMax active for accounts with conversion history</td>
+                    <td class="val-warn">PMax tested but paused</td>
+                    <td class="val-fail">No PMax tested despite eligibility</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">G07</span></td>
+                    <td><span class="check-name">Search + PMax overlap</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">Brand exclusions configured in PMax when Search brand campaign exists</td>
+                    <td class="val-warn">Partial brand exclusions</td>
+                    <td class="val-fail">No brand exclusions in PMax alongside brand Search</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">G08</span></td>
+                    <td><span class="check-name">Budget allocation matches priority</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">Top-performing campaigns not budget-limited</td>
+                    <td class="val-warn">Minor budget constraints on top performers</td>
+                    <td class="val-fail">Top performers severely budget-limited</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">G09</span></td>
+                    <td><span class="check-name">Campaign daily budget vs spend</span></td>
+                    <td><span class="sev-tag tag-medium">Medium</span></td>
+                    <td class="val-pass">No campaigns hitting budget cap before 6PM</td>
+                    <td class="val-warn">1-2 campaigns hitting cap early</td>
+                    <td class="val-fail">Multiple campaigns capped before noon</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">G10</span></td>
+                    <td><span class="check-name">Ad schedule configured</span></td>
+                    <td><span class="sev-tag tag-low">Low</span></td>
+                    <td class="val-pass">Ad schedule set if business has operating hours</td>
+                    <td class="val-warn">—</td>
+                    <td class="val-fail">No schedule despite clear business hours</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">G11</span></td>
+                    <td><span class="check-name">Geographic targeting accuracy</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">"People in" (not "People in or interested in") for local</td>
+                    <td class="val-warn">—</td>
+                    <td class="val-fail">"People in or interested in" for local business</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">G12</span></td>
+                    <td><span class="check-name">Network settings</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">Search Partners and Display Network disabled for Search (unless intentional)</td>
+                    <td class="val-warn">Search Partners ON (monitored)</td>
+                    <td class="val-fail">Display Network ON for Search campaign</td>
+                </tr>
+</tbody></table>
+<h2 class="category-title" style="color:#4285F4">Keywords & Quality Score <span class="category-badge">8 Checks</span></h2>
+<table>
+<thead><tr><th width="5%">ID</th><th width="20%">Check</th><th width="10%">Severity</th><th width="21%">Pass Condition</th><th width="21%">Warning Condition</th><th width="21%">Fail Condition</th></tr></thead>
+<tbody>
+<tr>
+                    <td><span class="check-id">G20</span></td>
+                    <td><span class="check-name">Average Quality Score</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">Account-wide impression-weighted QS ≥7</td>
+                    <td class="val-warn">QS 5-6</td>
+                    <td class="val-fail">QS ≤4</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">G21</span></td>
+                    <td><span class="check-name">Critical QS keywords</span></td>
+                    <td><span class="sev-tag tag-critical">Critical</span></td>
+                    <td class="val-pass"><10% of keywords with QS ≤3</td>
+                    <td class="val-warn">10-25% with QS ≤3</td>
+                    <td class="val-fail">>25% with QS ≤4</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">G22</span></td>
+                    <td><span class="check-name">Expected CTR component</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass"><20% of keywords with "Below Average" expected CTR</td>
+                    <td class="val-warn">20-35% Below Average</td>
+                    <td class="val-fail">>35% Below Average</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">G23</span></td>
+                    <td><span class="check-name">Ad relevance component</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass"><20% of keywords with "Below Average" ad relevance</td>
+                    <td class="val-warn">20-35% Below Average</td>
+                    <td class="val-fail">>35% Below Average</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">G24</span></td>
+                    <td><span class="check-name">Landing page experience</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass"><15% of keywords with "Below Average" landing page exp.</td>
+                    <td class="val-warn">15-30% Below Average</td>
+                    <td class="val-fail">>30% Below Average</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">G25</span></td>
+                    <td><span class="check-name">Top keyword QS</span></td>
+                    <td><span class="sev-tag tag-medium">Medium</span></td>
+                    <td class="val-pass">Top 20 spend keywords all have QS ≥7</td>
+                    <td class="val-warn">Some top keywords at QS 5-6</td>
+                    <td class="val-fail">Top keywords with QS ≤4</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">G-KW1</span></td>
+                    <td><span class="check-name">Zero-impression keywords</span></td>
+                    <td><span class="sev-tag tag-medium">Medium</span></td>
+                    <td class="val-pass">No keywords with 0 impressions in last 30 days</td>
+                    <td class="val-warn"><10% zero-impression</td>
+                    <td class="val-fail">>10% of keywords with 0 impressions</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">G-KW2</span></td>
+                    <td><span class="check-name">Keyword-to-ad relevance</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">Headlines contain primary keyword variants</td>
+                    <td class="val-warn">Partial keyword inclusion</td>
+                    <td class="val-fail">No keyword variants in ad headlines</td>
+                </tr>
+</tbody></table>
+<h2 class="category-title" style="color:#4285F4">Ads & Assets <span class="category-badge">12 Checks</span></h2>
+<table>
+<thead><tr><th width="5%">ID</th><th width="20%">Check</th><th width="10%">Severity</th><th width="21%">Pass Condition</th><th width="21%">Warning Condition</th><th width="21%">Fail Condition</th></tr></thead>
+<tbody>
+<tr>
+                    <td><span class="check-id">G26</span></td>
+                    <td><span class="check-name">RSA per ad group</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">≥1 RSA per ad group (≥2 recommended)</td>
+                    <td class="val-warn">1 RSA per ad group</td>
+                    <td class="val-fail">Ad groups without any RSA</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">G27</span></td>
+                    <td><span class="check-name">RSA headline count</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">≥8 unique headlines per RSA (ideal: 12-15)</td>
+                    <td class="val-warn">3-7 headlines</td>
+                    <td class="val-fail"><3 headlines</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">G28</span></td>
+                    <td><span class="check-name">RSA description count</span></td>
+                    <td><span class="sev-tag tag-medium">Medium</span></td>
+                    <td class="val-pass">≥3 descriptions per RSA (ideal: 4)</td>
+                    <td class="val-warn">2 descriptions</td>
+                    <td class="val-fail"><2 descriptions</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">G29</span></td>
+                    <td><span class="check-name">RSA Ad Strength</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">All RSAs "Good" or "Excellent"</td>
+                    <td class="val-warn">Some "Average"</td>
+                    <td class="val-fail">Any RSA with "Poor" Ad Strength</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">G30</span></td>
+                    <td><span class="check-name">RSA pinning strategy</span></td>
+                    <td><span class="sev-tag tag-medium">Medium</span></td>
+                    <td class="val-pass">Strategic pinning (1-2 positions, 2-3 variants each)</td>
+                    <td class="val-warn">Over-pinned (all positions)</td>
+                    <td class="val-fail">—</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">G31</span></td>
+                    <td><span class="check-name">PMax asset group density</span></td>
+                    <td><span class="sev-tag tag-critical">Critical</span></td>
+                    <td class="val-pass">≥20 images, ≥5 logos, ≥5 videos per group (maximum density)</td>
+                    <td class="val-warn">5-19 images, 1-4 logos, or 1-4 videos</td>
+                    <td class="val-fail"><5 images OR 0 logos OR 0 video</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">G32</span></td>
+                    <td><span class="check-name">PMax video assets present</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">Native video in all formats (16:9, 1:1, 9:16)</td>
+                    <td class="val-warn">1-2 formats only</td>
+                    <td class="val-fail">No native video (auto-generated only)</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">G33</span></td>
+                    <td><span class="check-name">PMax asset group count</span></td>
+                    <td><span class="sev-tag tag-medium">Medium</span></td>
+                    <td class="val-pass">≥2 asset groups per PMax (intent-segmented)</td>
+                    <td class="val-warn">1 asset group</td>
+                    <td class="val-fail">—</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">G34</span></td>
+                    <td><span class="check-name">PMax final URL expansion</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">Configured intentionally (ON for discovery, OFF for control)</td>
+                    <td class="val-warn">—</td>
+                    <td class="val-fail">Default ON without review</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">G35</span></td>
+                    <td><span class="check-name">Ad copy relevance to keywords</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">Headlines contain primary keyword variants</td>
+                    <td class="val-warn">Partial keyword inclusion</td>
+                    <td class="val-fail">No keyword relevance in headlines</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">G-AD1</span></td>
+                    <td><span class="check-name">Ad freshness</span></td>
+                    <td><span class="sev-tag tag-medium">Medium</span></td>
+                    <td class="val-pass">New ad copy tested within last 90 days</td>
+                    <td class="val-warn">—</td>
+                    <td class="val-fail">No new ads in >90 days</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">G-AD2</span></td>
+                    <td><span class="check-name">CTR vs industry benchmark</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">CTR ≥ industry average</td>
+                    <td class="val-warn">CTR 50-100% of industry average</td>
+                    <td class="val-fail">CTR <50% of industry average</td>
+                </tr>
+</tbody></table>
+<h2 class="category-title" style="color:#4285F4">Settings & Targeting <span class="category-badge">12 Checks</span></h2>
+<table>
+<thead><tr><th width="5%">ID</th><th width="20%">Check</th><th width="10%">Severity</th><th width="21%">Pass Condition</th><th width="21%">Warning Condition</th><th width="21%">Fail Condition</th></tr></thead>
+<tbody>
+<tr>
+                    <td><span class="check-id">G50</span></td>
+                    <td><span class="check-name">Sitelink extensions</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">≥4 sitelinks per campaign</td>
+                    <td class="val-warn">1-3 sitelinks</td>
+                    <td class="val-fail">No sitelinks</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">G51</span></td>
+                    <td><span class="check-name">Callout extensions</span></td>
+                    <td><span class="sev-tag tag-medium">Medium</span></td>
+                    <td class="val-pass">≥4 callouts per campaign</td>
+                    <td class="val-warn">1-3 callouts</td>
+                    <td class="val-fail">No callouts</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">G52</span></td>
+                    <td><span class="check-name">Structured snippets</span></td>
+                    <td><span class="sev-tag tag-medium">Medium</span></td>
+                    <td class="val-pass">≥1 structured snippet set</td>
+                    <td class="val-warn">—</td>
+                    <td class="val-fail">No structured snippets</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">G53</span></td>
+                    <td><span class="check-name">Image extensions</span></td>
+                    <td><span class="sev-tag tag-medium">Medium</span></td>
+                    <td class="val-pass">Image extensions active for search campaigns</td>
+                    <td class="val-warn">—</td>
+                    <td class="val-fail">No image extensions</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">G54</span></td>
+                    <td><span class="check-name">Call extensions (if applicable)</span></td>
+                    <td><span class="sev-tag tag-medium">Medium</span></td>
+                    <td class="val-pass">Call extensions with call tracking for phone-based businesses</td>
+                    <td class="val-warn">Call extension without tracking</td>
+                    <td class="val-fail">No call extension for phone-based business</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">G55</span></td>
+                    <td><span class="check-name">Lead form extensions</span></td>
+                    <td><span class="sev-tag tag-low">Low</span></td>
+                    <td class="val-pass">Lead form tested for lead gen accounts</td>
+                    <td class="val-warn">—</td>
+                    <td class="val-fail">Not tested</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">G56</span></td>
+                    <td><span class="check-name">Audience segments applied</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">Remarketing + in-market audiences in Observation mode</td>
+                    <td class="val-warn">Some audiences applied</td>
+                    <td class="val-fail">No audience signals</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">G57</span></td>
+                    <td><span class="check-name">Customer Match lists</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">Customer Match list uploaded, refreshed <30 days</td>
+                    <td class="val-warn">List >30 days old</td>
+                    <td class="val-fail">No Customer Match lists</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">G58</span></td>
+                    <td><span class="check-name">Placement exclusions</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">Account-level placement exclusions (games, apps, MFA sites)</td>
+                    <td class="val-warn">Campaign-level only</td>
+                    <td class="val-fail">No placement exclusions</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">G59</span></td>
+                    <td><span class="check-name">Landing page mobile speed</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">Mobile LCP <2.5s (ideal <2.0s)</td>
+                    <td class="val-warn">LCP 2.5-4.0s</td>
+                    <td class="val-fail">LCP >4.0s</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">G60</span></td>
+                    <td><span class="check-name">Landing page relevance</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">Landing page H1/title matches ad group theme</td>
+                    <td class="val-warn">Partial relevance</td>
+                    <td class="val-fail">No relevance to ad group</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">G61</span></td>
+                    <td><span class="check-name">Landing page schema markup</span></td>
+                    <td><span class="sev-tag tag-medium">Medium</span></td>
+                    <td class="val-pass">Product/FAQ/Service schema present</td>
+                    <td class="val-warn">—</td>
+                    <td class="val-fail">No schema markup</td>
+                </tr>
+</tbody></table>
+<h2 class="category-title" style="color:#4285F4">Performance Max Extended (scored within Ads & Assets) <span class="category-badge">5 Checks</span></h2>
+<table>
+<thead><tr><th width="5%">ID</th><th width="20%">Check</th><th width="10%">Severity</th><th width="21%">Pass Condition</th><th width="21%">Warning Condition</th><th width="21%">Fail Condition</th></tr></thead>
+<tbody>
+<tr>
+                    <td><span class="check-id">G-PM1</span></td>
+                    <td><span class="check-name">Audience signals configured</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">Custom audience signals per asset group</td>
+                    <td class="val-warn">Generic signals only</td>
+                    <td class="val-fail">No audience signals</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">G-PM2</span></td>
+                    <td><span class="check-name">PMax Ad Strength</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">"Good" or "Excellent"</td>
+                    <td class="val-warn">"Average"</td>
+                    <td class="val-fail">"Poor"</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">G-PM3</span></td>
+                    <td><span class="check-name">Brand cannibalization</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass"><15% of PMax conversions from brand terms</td>
+                    <td class="val-warn">15-30% from brand terms</td>
+                    <td class="val-fail">>30% from brand terms</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">G-PM4</span></td>
+                    <td><span class="check-name">Search themes</span></td>
+                    <td><span class="sev-tag tag-medium">Medium</span></td>
+                    <td class="val-pass">Search themes configured (up to 50 per asset group)</td>
+                    <td class="val-warn"><5 search themes</td>
+                    <td class="val-fail">No search themes</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">G-PM5</span></td>
+                    <td><span class="check-name">Negative keywords</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">Brand + irrelevant negatives applied (up to 10,000)</td>
+                    <td class="val-warn">Some negatives applied</td>
+                    <td class="val-fail">No negative keywords in PMax</td>
+                </tr>
+</tbody></table>
+<h2 class="category-title" style="color:#4285F4">Bidding & Budget (scored within Settings & Targeting) <span class="category-badge">6 Checks</span></h2>
+<table>
+<thead><tr><th width="5%">ID</th><th width="20%">Check</th><th width="10%">Severity</th><th width="21%">Pass Condition</th><th width="21%">Warning Condition</th><th width="21%">Fail Condition</th></tr></thead>
+<tbody>
+<tr>
+                    <td><span class="check-id">G36</span></td>
+                    <td><span class="check-name">Smart bidding strategy active</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">All campaigns with ≥15 conv/30d use automated bidding</td>
+                    <td class="val-warn">Partially automated</td>
+                    <td class="val-fail">Manual CPC on campaigns with sufficient data</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">G37</span></td>
+                    <td><span class="check-name">Target CPA/ROAS reasonableness</span></td>
+                    <td><span class="sev-tag tag-critical">Critical</span></td>
+                    <td class="val-pass">Targets within 20% of historical performance</td>
+                    <td class="val-warn">Targets 20-50% off historical</td>
+                    <td class="val-fail">Target CPA <50% of actual CPA</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">G38</span></td>
+                    <td><span class="check-name">Learning phase status</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass"><25% of campaigns in "Learning" or "Learning Limited"</td>
+                    <td class="val-warn">25-40% in learning</td>
+                    <td class="val-fail">>40% in learning</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">G39</span></td>
+                    <td><span class="check-name">Budget constrained campaigns</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">Top performers show "Eligible" not "Limited by Budget"</td>
+                    <td class="val-warn">Minor budget limitation</td>
+                    <td class="val-fail">Top performers severely budget-limited</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">G40</span></td>
+                    <td><span class="check-name">Manual CPC justification</span></td>
+                    <td><span class="sev-tag tag-medium">Medium</span></td>
+                    <td class="val-pass">Manual CPC only on campaigns with <15 conv/month</td>
+                    <td class="val-warn">Manual CPC with 15-30 conv/month</td>
+                    <td class="val-fail">Manual CPC with >30 conv/month</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">G41</span></td>
+                    <td><span class="check-name">Portfolio bid strategies</span></td>
+                    <td><span class="sev-tag tag-medium">Medium</span></td>
+                    <td class="val-pass">Low-volume campaigns grouped into portfolios</td>
+                    <td class="val-warn">—</td>
+                    <td class="val-fail">Multiple <15 conv campaigns running independently</td>
+                </tr>
+</tbody></table>
+</div>
+<div class="platform-content " id="meta">
+<h2 class="category-title" style="color:#0668E1">Pixel / CAPI Health <span class="category-badge">10 Checks</span></h2>
+<table>
+<thead><tr><th width="5%">ID</th><th width="20%">Check</th><th width="10%">Severity</th><th width="21%">Pass Condition</th><th width="21%">Warning Condition</th><th width="21%">Fail Condition</th></tr></thead>
+<tbody>
+<tr>
+                    <td><span class="check-id">M01</span></td>
+                    <td><span class="check-name">Meta Pixel installed</span></td>
+                    <td><span class="sev-tag tag-critical">Critical</span></td>
+                    <td class="val-pass">Pixel firing on all pages</td>
+                    <td class="val-warn">Firing on most pages (>90%)</td>
+                    <td class="val-fail">Pixel not firing</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">M02</span></td>
+                    <td><span class="check-name">Conversions API (CAPI) active</span></td>
+                    <td><span class="sev-tag tag-critical">Critical</span></td>
+                    <td class="val-pass">Server-side events sending alongside pixel</td>
+                    <td class="val-warn">CAPI planned but not deployed</td>
+                    <td class="val-fail">No CAPI (30-40% data loss post-iOS 14.5)</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">M03</span></td>
+                    <td><span class="check-name">Event deduplication</span></td>
+                    <td><span class="sev-tag tag-critical">Critical</span></td>
+                    <td class="val-pass">event_id matching between pixel and CAPI events; ≥90% dedup rate</td>
+                    <td class="val-warn">event_id present but <90% dedup rate</td>
+                    <td class="val-fail">Missing event_id (double-counting)</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">M04</span></td>
+                    <td><span class="check-name">Event Match Quality (EMQ)</span></td>
+                    <td><span class="sev-tag tag-critical">Critical</span></td>
+                    <td class="val-pass">EMQ ≥8.0 for Purchase event</td>
+                    <td class="val-warn">EMQ 6.0-7.9</td>
+                    <td class="val-fail">EMQ <6.0</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">M05</span></td>
+                    <td><span class="check-name">Domain verification</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">Business domain verified in Business Manager</td>
+                    <td class="val-warn">—</td>
+                    <td class="val-fail">Domain not verified</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">M06</span></td>
+                    <td><span class="check-name">Aggregated Event Measurement (AEM)</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">Top 8 events configured and prioritized correctly</td>
+                    <td class="val-warn">Events configured but not prioritized</td>
+                    <td class="val-fail">AEM not configured</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">M07</span></td>
+                    <td><span class="check-name">Standard events vs custom</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">Using standard events (Purchase, AddToCart, Lead, etc.)</td>
+                    <td class="val-warn">Mix of standard and custom</td>
+                    <td class="val-fail">Custom events replacing standard events</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">M08</span></td>
+                    <td><span class="check-name">CAPI Gateway</span></td>
+                    <td><span class="sev-tag tag-medium">Medium</span></td>
+                    <td class="val-pass">CAPI Gateway deployed for simplified server-side</td>
+                    <td class="val-warn">Direct CAPI integration active</td>
+                    <td class="val-fail">—</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">M09</span></td>
+                    <td><span class="check-name">iOS attribution window</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">7-day click / 1-day view configured</td>
+                    <td class="val-warn">1-day click only</td>
+                    <td class="val-fail">Attribution not configured</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">M10</span></td>
+                    <td><span class="check-name">Data freshness</span></td>
+                    <td><span class="sev-tag tag-medium">Medium</span></td>
+                    <td class="val-pass">Events firing in real-time (no >1hr lag in Events Manager)</td>
+                    <td class="val-warn"><4hr lag</td>
+                    <td class="val-fail">>4hr lag or intermittent firing</td>
+                </tr>
+</tbody></table>
+<h2 class="category-title" style="color:#0668E1">Creative — Diversity & Fatigue <span class="category-badge">12 Checks</span></h2>
+<table>
+<thead><tr><th width="5%">ID</th><th width="20%">Check</th><th width="10%">Severity</th><th width="21%">Pass Condition</th><th width="21%">Warning Condition</th><th width="21%">Fail Condition</th></tr></thead>
+<tbody>
+<tr>
+                    <td><span class="check-id">M25</span></td>
+                    <td><span class="check-name">Creative format diversity</span></td>
+                    <td><span class="sev-tag tag-critical">Critical</span></td>
+                    <td class="val-pass">≥3 formats active (static image, video, carousel)</td>
+                    <td class="val-warn">2 formats</td>
+                    <td class="val-fail">Only 1 format used</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">M26</span></td>
+                    <td><span class="check-name">Creative volume per ad set</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">≥5 creatives per ad set (ideal: 5-8 for Andromeda)</td>
+                    <td class="val-warn">3-4 creatives</td>
+                    <td class="val-fail"><3 creatives per ad set</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">M27</span></td>
+                    <td><span class="check-name">Video aspect ratios</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">9:16 vertical video present for Reels/Stories</td>
+                    <td class="val-warn">Only 1:1 or 4:5 video</td>
+                    <td class="val-fail">No video assets</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">M28</span></td>
+                    <td><span class="check-name">Creative fatigue detection</span></td>
+                    <td><span class="sev-tag tag-critical">Critical</span></td>
+                    <td class="val-pass">No creatives with CTR drop >20% over 14 days while active</td>
+                    <td class="val-warn">CTR drop 10-20%</td>
+                    <td class="val-fail">CTR drop >20% + frequency >3 (fatigue confirmed)</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">M29</span></td>
+                    <td><span class="check-name">Hook rate (video)</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">Video ads: <50% skip rate in first 3 seconds</td>
+                    <td class="val-warn">50-70% skip rate</td>
+                    <td class="val-fail">>70% skip rate in first 3s</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">M30</span></td>
+                    <td><span class="check-name">Social proof utilization</span></td>
+                    <td><span class="sev-tag tag-medium">Medium</span></td>
+                    <td class="val-pass">Top organic posts boosted as partnership/Spark ads</td>
+                    <td class="val-warn">Some organic boosting</td>
+                    <td class="val-fail">No organic content leveraged</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">M31</span></td>
+                    <td><span class="check-name">UGC / social-native content</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">≥30% of creative assets are UGC or social-native</td>
+                    <td class="val-warn">10-30% UGC content</td>
+                    <td class="val-fail"><10% UGC (all polished/corporate)</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">M32</span></td>
+                    <td><span class="check-name">Advantage+ Creative</span></td>
+                    <td><span class="sev-tag tag-medium">Medium</span></td>
+                    <td class="val-pass">Advantage+ enhancements enabled (test vs control)</td>
+                    <td class="val-warn">—</td>
+                    <td class="val-fail">Not tested</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">M-CR1</span></td>
+                    <td><span class="check-name">Creative freshness</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">New creative tested within last 30 days</td>
+                    <td class="val-warn">New creative 30-60 days ago</td>
+                    <td class="val-fail">No new creative in >60 days</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">M-CR2</span></td>
+                    <td><span class="check-name">Frequency — Prospecting (ad set)</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">Ad set frequency <3.0 in last 7 days</td>
+                    <td class="val-warn">Frequency 3.0-5.0</td>
+                    <td class="val-fail">Frequency >5.0 (audience exhausted)</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">M-CR3</span></td>
+                    <td><span class="check-name">Frequency — Retargeting</span></td>
+                    <td><span class="sev-tag tag-medium">Medium</span></td>
+                    <td class="val-pass">Ad set frequency <8.0 in last 7 days</td>
+                    <td class="val-warn">Frequency 8.0-12.0</td>
+                    <td class="val-fail">Frequency >12.0</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">M-CR4</span></td>
+                    <td><span class="check-name">CTR benchmark</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">CTR ≥1.0%</td>
+                    <td class="val-warn">CTR 0.5-1.0%</td>
+                    <td class="val-fail">CTR <0.5%</td>
+                </tr>
+</tbody></table>
+<h2 class="category-title" style="color:#0668E1">Account Structure <span class="category-badge">18 Checks</span></h2>
+<table>
+<thead><tr><th width="5%">ID</th><th width="20%">Check</th><th width="10%">Severity</th><th width="21%">Pass Condition</th><th width="21%">Warning Condition</th><th width="21%">Fail Condition</th></tr></thead>
+<tbody>
+<tr>
+                    <td><span class="check-id">M11</span></td>
+                    <td><span class="check-name">Campaign count</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">≤5 active campaigns per country/funnel stage</td>
+                    <td class="val-warn">6-8 campaigns per segment</td>
+                    <td class="val-fail">>8 campaigns (over-fragmented)</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">M12</span></td>
+                    <td><span class="check-name">CBO vs ABO appropriateness</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">CBO for >$500/day; ABO for testing <$100/day</td>
+                    <td class="val-warn">Mismatched but functional</td>
+                    <td class="val-fail">CBO on <$100/day OR ABO on >$500/day</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">M13</span></td>
+                    <td><span class="check-name">Learning phase status</span></td>
+                    <td><span class="sev-tag tag-critical">Critical</span></td>
+                    <td class="val-pass"><30% of ad sets in "Learning Limited"</td>
+                    <td class="val-warn">30-50% Learning Limited</td>
+                    <td class="val-fail">>50% ad sets "Learning Limited"</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">M14</span></td>
+                    <td><span class="check-name">Learning phase resets</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">No unnecessary edits during learning phase</td>
+                    <td class="val-warn">1-2 minor resets</td>
+                    <td class="val-fail">Frequent resets from edits during learning</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">M15</span></td>
+                    <td><span class="check-name">Advantage+ Sales campaign</span></td>
+                    <td><span class="sev-tag tag-medium">Medium</span></td>
+                    <td class="val-pass">ASC active for e-commerce with catalog</td>
+                    <td class="val-warn">ASC tested but paused</td>
+                    <td class="val-fail">Not tested despite eligible catalog</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">M16</span></td>
+                    <td><span class="check-name">Ad set consolidation</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">No overlapping ad sets targeting same audience</td>
+                    <td class="val-warn">Minor overlap (<20%)</td>
+                    <td class="val-fail">Significant audience overlap (>30%)</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">M17</span></td>
+                    <td><span class="check-name">Budget distribution</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">All ad sets getting ≥$10/day</td>
+                    <td class="val-warn">Some ad sets $5-$10/day</td>
+                    <td class="val-fail">Ad sets getting <$5/day</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">M18</span></td>
+                    <td><span class="check-name">Campaign objective alignment</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">Objective matches actual business goal</td>
+                    <td class="val-warn">—</td>
+                    <td class="val-fail">Objective mismatched (e.g., Traffic for Sales)</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">M33</span></td>
+                    <td><span class="check-name">Advantage+ Placements</span></td>
+                    <td><span class="sev-tag tag-medium">Medium</span></td>
+                    <td class="val-pass">Advantage+ Placements enabled (unless exclusion needed)</td>
+                    <td class="val-warn">Manual placements (justified)</td>
+                    <td class="val-fail">Manual placements limiting delivery without reason</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">M34</span></td>
+                    <td><span class="check-name">Placement performance review</span></td>
+                    <td><span class="sev-tag tag-medium">Medium</span></td>
+                    <td class="val-pass">Breakdown reviewed monthly; underperformers excluded</td>
+                    <td class="val-warn">Reviewed quarterly</td>
+                    <td class="val-fail">Never reviewed</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">M35</span></td>
+                    <td><span class="check-name">Attribution setting</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">7-day click / 1-day view attribution</td>
+                    <td class="val-warn">1-day click only</td>
+                    <td class="val-fail">Attribution not configured</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">M36</span></td>
+                    <td><span class="check-name">Bid strategy appropriateness</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">Cost Cap for margin protection; Lowest Cost for volume</td>
+                    <td class="val-warn">—</td>
+                    <td class="val-fail">Bid Cap set below historical CPA</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">M37</span></td>
+                    <td><span class="check-name">Frequency cap monitoring (campaign)</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">Campaign-level prospecting frequency <4.0 (7-day)</td>
+                    <td class="val-warn">Frequency 4.0-6.0</td>
+                    <td class="val-fail">Frequency >6.0</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">M38</span></td>
+                    <td><span class="check-name">Breakdown reporting</span></td>
+                    <td><span class="sev-tag tag-medium">Medium</span></td>
+                    <td class="val-pass">Age, gender, placement, platform reviewed monthly</td>
+                    <td class="val-warn">Reviewed quarterly</td>
+                    <td class="val-fail">Never reviewed</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">M39</span></td>
+                    <td><span class="check-name">UTM parameters</span></td>
+                    <td><span class="sev-tag tag-medium">Medium</span></td>
+                    <td class="val-pass">UTM parameters on all ad URLs for GA4 attribution</td>
+                    <td class="val-warn">UTMs on some ads</td>
+                    <td class="val-fail">No UTM parameters</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">M40</span></td>
+                    <td><span class="check-name">A/B testing active</span></td>
+                    <td><span class="sev-tag tag-medium">Medium</span></td>
+                    <td class="val-pass">At least 1 active A/B test (Experiments)</td>
+                    <td class="val-warn">Test planned</td>
+                    <td class="val-fail">No testing infrastructure</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">M-ST1</span></td>
+                    <td><span class="check-name">Budget adequacy</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">Daily budget ≥5× target CPA per ad set</td>
+                    <td class="val-warn">Budget 2-5× CPA</td>
+                    <td class="val-fail">Budget <2× target CPA</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">M-ST2</span></td>
+                    <td><span class="check-name">Budget utilization</span></td>
+                    <td><span class="sev-tag tag-medium">Medium</span></td>
+                    <td class="val-pass">>80% of daily budget being utilized</td>
+                    <td class="val-warn">60-80% utilization</td>
+                    <td class="val-fail"><60% utilization</td>
+                </tr>
+</tbody></table>
+<h2 class="category-title" style="color:#0668E1">Audience & Targeting <span class="category-badge">6 Checks</span></h2>
+<table>
+<thead><tr><th width="5%">ID</th><th width="20%">Check</th><th width="10%">Severity</th><th width="21%">Pass Condition</th><th width="21%">Warning Condition</th><th width="21%">Fail Condition</th></tr></thead>
+<tbody>
+<tr>
+                    <td><span class="check-id">M19</span></td>
+                    <td><span class="check-name">Audience overlap</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass"><20% overlap between active ad sets</td>
+                    <td class="val-warn">20-40% overlap</td>
+                    <td class="val-fail">>40% overlap between ad sets</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">M20</span></td>
+                    <td><span class="check-name">Custom Audience freshness</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">Website Custom Audiences refreshed within 180 days</td>
+                    <td class="val-warn">180-365 days old</td>
+                    <td class="val-fail">>365 days old or not created</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">M21</span></td>
+                    <td><span class="check-name">Lookalike source quality</span></td>
+                    <td><span class="sev-tag tag-medium">Medium</span></td>
+                    <td class="val-pass">Lookalike source ≥1,000 users from high-value events</td>
+                    <td class="val-warn">500-1,000 users</td>
+                    <td class="val-fail"><500 users or low-value source</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">M22</span></td>
+                    <td><span class="check-name">Advantage+ Audience testing</span></td>
+                    <td><span class="sev-tag tag-medium">Medium</span></td>
+                    <td class="val-pass">Advantage+ Audience tested vs manual</td>
+                    <td class="val-warn">—</td>
+                    <td class="val-fail">Not tested</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">M23</span></td>
+                    <td><span class="check-name">Exclusion audiences</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">Purchasers/converters excluded from prospecting</td>
+                    <td class="val-warn">Partial exclusions</td>
+                    <td class="val-fail">No purchaser exclusions from prospecting</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">M24</span></td>
+                    <td><span class="check-name">First-party data utilization</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">Customer list uploaded for Custom Audience + Lookalike</td>
+                    <td class="val-warn">List uploaded but not refreshed</td>
+                    <td class="val-fail">No first-party data uploaded</td>
+                </tr>
+</tbody></table>
+</div>
+<div class="platform-content " id="linkedin">
+<h2 class="category-title" style="color:#0A66C2">Technical Setup <span class="category-badge">2 Checks</span></h2>
+<table>
+<thead><tr><th width="5%">ID</th><th width="20%">Check</th><th width="10%">Severity</th><th width="21%">Pass Condition</th><th width="21%">Warning Condition</th><th width="21%">Fail Condition</th></tr></thead>
+<tbody>
+<tr>
+                    <td><span class="check-id">L01</span></td>
+                    <td><span class="check-name">Insight Tag installed</span></td>
+                    <td><span class="sev-tag tag-critical">Critical</span></td>
+                    <td class="val-pass">LinkedIn Insight Tag firing on all pages</td>
+                    <td class="val-warn">Firing on most pages (>90%)</td>
+                    <td class="val-fail">Tag not installed or broken</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">L02</span></td>
+                    <td><span class="check-name">Conversions API (CAPI)</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">Server-side conversion tracking active (launched 2025)</td>
+                    <td class="val-warn">Planned but not deployed</td>
+                    <td class="val-fail">No server-side tracking</td>
+                </tr>
+</tbody></table>
+<h2 class="category-title" style="color:#0A66C2">Audience Quality <span class="category-badge">7 Checks</span></h2>
+<table>
+<thead><tr><th width="5%">ID</th><th width="20%">Check</th><th width="10%">Severity</th><th width="21%">Pass Condition</th><th width="21%">Warning Condition</th><th width="21%">Fail Condition</th></tr></thead>
+<tbody>
+<tr>
+                    <td><span class="check-id">L03</span></td>
+                    <td><span class="check-name">Job title targeting precision</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">Specific job titles matching ICP (not just functions)</td>
+                    <td class="val-warn">Broad function targeting only</td>
+                    <td class="val-fail">No job title targeting</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">L04</span></td>
+                    <td><span class="check-name">Company size filtering</span></td>
+                    <td><span class="sev-tag tag-medium">Medium</span></td>
+                    <td class="val-pass">Company size matches ICP</td>
+                    <td class="val-warn">Includes all sizes</td>
+                    <td class="val-fail">—</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">L05</span></td>
+                    <td><span class="check-name">Seniority level targeting</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">Seniority appropriate for offer (C-suite for enterprise, Manager for mid-market)</td>
+                    <td class="val-warn">Broad seniority targeting</td>
+                    <td class="val-fail">Mismatched seniority level</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">L06</span></td>
+                    <td><span class="check-name">Matched Audiences</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">Website retargeting + contact list audiences active</td>
+                    <td class="val-warn">One type active</td>
+                    <td class="val-fail">No matched audiences</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">L07</span></td>
+                    <td><span class="check-name">ABM company lists</span></td>
+                    <td><span class="sev-tag tag-medium">Medium</span></td>
+                    <td class="val-pass">Target company lists uploaded (up to 300,000) for ABM</td>
+                    <td class="val-warn">Partial list uploaded</td>
+                    <td class="val-fail">No ABM lists for enterprise campaigns</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">L08</span></td>
+                    <td><span class="check-name">Audience expansion setting</span></td>
+                    <td><span class="sev-tag tag-medium">Medium</span></td>
+                    <td class="val-pass">OFF for precise targeting, ON for scale (intentional)</td>
+                    <td class="val-warn">—</td>
+                    <td class="val-fail">Default ON without review</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">L09</span></td>
+                    <td><span class="check-name">Predictive audiences</span></td>
+                    <td><span class="sev-tag tag-medium">Medium</span></td>
+                    <td class="val-pass">Predictive audiences tested (replaced Lookalikes Feb 2024)</td>
+                    <td class="val-warn">—</td>
+                    <td class="val-fail">Not tested for eligible campaigns</td>
+                </tr>
+</tbody></table>
+<h2 class="category-title" style="color:#0A66C2">Creative & Formats <span class="category-badge">4 Checks</span></h2>
+<table>
+<thead><tr><th width="5%">ID</th><th width="20%">Check</th><th width="10%">Severity</th><th width="21%">Pass Condition</th><th width="21%">Warning Condition</th><th width="21%">Fail Condition</th></tr></thead>
+<tbody>
+<tr>
+                    <td><span class="check-id">L10</span></td>
+                    <td><span class="check-name">Thought Leader Ads (TLAs)</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">TLAs active, receiving ≥30% of budget for B2B</td>
+                    <td class="val-warn">TLAs tested but <30% budget</td>
+                    <td class="val-fail">No TLAs (CPC $2.29-4.14 vs $13.23 standard)</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">L11</span></td>
+                    <td><span class="check-name">Ad format diversity</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">≥2 formats tested (single image, video, document, carousel)</td>
+                    <td class="val-warn">1 format only</td>
+                    <td class="val-fail">—</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">L12</span></td>
+                    <td><span class="check-name">Video ads present</span></td>
+                    <td><span class="sev-tag tag-medium">Medium</span></td>
+                    <td class="val-pass">Video ads tested</td>
+                    <td class="val-warn">—</td>
+                    <td class="val-fail">No video tested</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">L13</span></td>
+                    <td><span class="check-name">Creative refresh cadence</span></td>
+                    <td><span class="sev-tag tag-medium">Medium</span></td>
+                    <td class="val-pass">Creative refreshed every 4-6 weeks</td>
+                    <td class="val-warn">Refreshed every 6-10 weeks</td>
+                    <td class="val-fail">Same creative >10 weeks</td>
+                </tr>
+</tbody></table>
+<h2 class="category-title" style="color:#0A66C2">Lead Gen Forms <span class="category-badge">2 Checks</span></h2>
+<table>
+<thead><tr><th width="5%">ID</th><th width="20%">Check</th><th width="10%">Severity</th><th width="21%">Pass Condition</th><th width="21%">Warning Condition</th><th width="21%">Fail Condition</th></tr></thead>
+<tbody>
+<tr>
+                    <td><span class="check-id">L14</span></td>
+                    <td><span class="check-name">Lead Gen Form optimization</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">≤5 fields (reduce friction); 13% CVR benchmark</td>
+                    <td class="val-warn">6-8 fields</td>
+                    <td class="val-fail">>8 fields (high friction)</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">L15</span></td>
+                    <td><span class="check-name">Lead Gen Form CRM integration</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">Form synced to CRM in real-time</td>
+                    <td class="val-warn">Synced within 24hrs</td>
+                    <td class="val-fail">Manual CSV download only</td>
+                </tr>
+</tbody></table>
+<h2 class="category-title" style="color:#0A66C2">Bidding & Budget <span class="category-badge">2 Checks</span></h2>
+<table>
+<thead><tr><th width="5%">ID</th><th width="20%">Check</th><th width="10%">Severity</th><th width="21%">Pass Condition</th><th width="21%">Warning Condition</th><th width="21%">Fail Condition</th></tr></thead>
+<tbody>
+<tr>
+                    <td><span class="check-id">L16</span></td>
+                    <td><span class="check-name">Bid strategy appropriate</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">CPS for Message Ads; Maximum Delivery or Manual for Sponsored Content</td>
+                    <td class="val-warn">—</td>
+                    <td class="val-fail">Manual CPC without experience to manage</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">L17</span></td>
+                    <td><span class="check-name">Budget sufficiency</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">Daily budget ≥$50 for Sponsored Content</td>
+                    <td class="val-warn">$25-$50/day</td>
+                    <td class="val-fail"><$25/day ($10 minimum, insufficient for learning)</td>
+                </tr>
+</tbody></table>
+<h2 class="category-title" style="color:#0A66C2">Structure & Performance (scored across categories) <span class="category-badge">8 Checks</span></h2>
+<table>
+<thead><tr><th width="5%">ID</th><th width="20%">Check</th><th width="10%">Severity</th><th width="21%">Pass Condition</th><th width="21%">Warning Condition</th><th width="21%">Fail Condition</th></tr></thead>
+<tbody>
+<tr>
+                    <td><span class="check-id">L18</span></td>
+                    <td><span class="check-name">Campaign objective alignment</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">Objective matches funnel stage</td>
+                    <td class="val-warn">—</td>
+                    <td class="val-fail">Objective mismatched to goal</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">L19</span></td>
+                    <td><span class="check-name">A/B testing active</span></td>
+                    <td><span class="sev-tag tag-medium">Medium</span></td>
+                    <td class="val-pass">Active A/B test on creative or audience</td>
+                    <td class="val-warn">Test planned</td>
+                    <td class="val-fail">No testing</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">L20</span></td>
+                    <td><span class="check-name">Frequency monitoring</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">Message frequency ≤1 per 30-45 days per user</td>
+                    <td class="val-warn">1 per 20-30 days</td>
+                    <td class="val-fail">>1 per 20 days (inbox fatigue)</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">L21</span></td>
+                    <td><span class="check-name">CTR benchmark</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">Sponsored Content CTR ≥0.44%</td>
+                    <td class="val-warn">CTR 0.30-0.44%</td>
+                    <td class="val-fail">CTR <0.30%</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">L22</span></td>
+                    <td><span class="check-name">CPC benchmark</span></td>
+                    <td><span class="sev-tag tag-medium">Medium</span></td>
+                    <td class="val-pass">CPC within industry benchmark ($5-7 avg, senior $6.40+)</td>
+                    <td class="val-warn">CPC 20-50% above benchmark</td>
+                    <td class="val-fail">CPC >50% above benchmark</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">L23</span></td>
+                    <td><span class="check-name">Lead quality tracking</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">Lead-to-opportunity rate tracked (not just CPL)</td>
+                    <td class="val-warn">CPL tracked only</td>
+                    <td class="val-fail">No lead quality metrics</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">L24</span></td>
+                    <td><span class="check-name">Conversion tracking attribution</span></td>
+                    <td><span class="sev-tag tag-medium">Medium</span></td>
+                    <td class="val-pass">30-day click / 7-day view window configured</td>
+                    <td class="val-warn">Default window without review</td>
+                    <td class="val-fail">Attribution not configured</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">L25</span></td>
+                    <td><span class="check-name">Demographics report review</span></td>
+                    <td><span class="sev-tag tag-medium">Medium</span></td>
+                    <td class="val-pass">Job title and company breakdown reviewed monthly</td>
+                    <td class="val-warn">Reviewed quarterly</td>
+                    <td class="val-fail">Never reviewed</td>
+                </tr>
+</tbody></table>
+</div>
+<div class="platform-content " id="tiktok">
+<h2 class="category-title" style="color:#EE1D52">Creative Quality <span class="category-badge">12 Checks</span></h2>
+<table>
+<thead><tr><th width="5%">ID</th><th width="20%">Check</th><th width="10%">Severity</th><th width="21%">Pass Condition</th><th width="21%">Warning Condition</th><th width="21%">Fail Condition</th></tr></thead>
+<tbody>
+<tr>
+                    <td><span class="check-id">T05</span></td>
+                    <td><span class="check-name">Creative volume</span></td>
+                    <td><span class="sev-tag tag-critical">Critical</span></td>
+                    <td class="val-pass">≥6 creative assets per ad group</td>
+                    <td class="val-warn">3-5 creatives</td>
+                    <td class="val-fail"><3 creatives per ad group</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">T06</span></td>
+                    <td><span class="check-name">Vertical video format</span></td>
+                    <td><span class="sev-tag tag-critical">Critical</span></td>
+                    <td class="val-pass">All video assets 9:16 (1080x1920)</td>
+                    <td class="val-warn">Mixed ratios with some vertical</td>
+                    <td class="val-fail">No vertical video (landscape only)</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">T07</span></td>
+                    <td><span class="check-name">Native-looking content</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">Ads look organic / creator-style (not polished corporate)</td>
+                    <td class="val-warn">Semi-native style</td>
+                    <td class="val-fail">Clearly corporate/polished ads</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">T08</span></td>
+                    <td><span class="check-name">Hook strategy</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">First 1-2 seconds have attention-grabbing hook</td>
+                    <td class="val-warn">Decent hook but not optimized</td>
+                    <td class="val-fail">No clear hook in opening</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">T09</span></td>
+                    <td><span class="check-name">Creative lifespan</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">No creative active >7 days with declining CTR</td>
+                    <td class="val-warn">7-14 days with minor decline</td>
+                    <td class="val-fail">>14 days with significant CTR decline</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">T10</span></td>
+                    <td><span class="check-name">Spark Ads utilization</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">Spark Ads (creator content) tested and active</td>
+                    <td class="val-warn">Tested but paused</td>
+                    <td class="val-fail">No Spark Ads tested (~3% CTR vs ~2% standard)</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">T20</span></td>
+                    <td><span class="check-name">TikTok Shop integration</span></td>
+                    <td><span class="sev-tag tag-medium">Medium</span></td>
+                    <td class="val-pass">Shop catalog connected (for e-commerce)</td>
+                    <td class="val-warn">—</td>
+                    <td class="val-fail">Eligible but not connected</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">T21</span></td>
+                    <td><span class="check-name">Video Shopping Ads (VSA)</span></td>
+                    <td><span class="sev-tag tag-medium">Medium</span></td>
+                    <td class="val-pass">VSA tested for product catalog accounts</td>
+                    <td class="val-warn">—</td>
+                    <td class="val-fail">Not tested despite eligible catalog</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">T22</span></td>
+                    <td><span class="check-name">Caption SEO</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">Captions include high-intent keywords for search discovery</td>
+                    <td class="val-warn">Some keywords in captions</td>
+                    <td class="val-fail">No keyword optimization in captions</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">T23</span></td>
+                    <td><span class="check-name">Sound/music usage</span></td>
+                    <td><span class="sev-tag tag-medium">Medium</span></td>
+                    <td class="val-pass">Trending or engaging audio used</td>
+                    <td class="val-warn">Licensed audio but not trending</td>
+                    <td class="val-fail">Silent ads (TikTok is sound-on platform)</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">T24</span></td>
+                    <td><span class="check-name">CTA button</span></td>
+                    <td><span class="sev-tag tag-medium">Medium</span></td>
+                    <td class="val-pass">Appropriate CTA button selected (not default)</td>
+                    <td class="val-warn">—</td>
+                    <td class="val-fail">Default CTA without customization</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">T25</span></td>
+                    <td><span class="check-name">Safe zone compliance</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">Key content within safe zone (X:40-940, Y:150-1470)</td>
+                    <td class="val-warn">Minor elements outside safe zone</td>
+                    <td class="val-fail">Key text/CTA in UI overlay zones</td>
+                </tr>
+</tbody></table>
+<h2 class="category-title" style="color:#EE1D52">Technical Setup <span class="category-badge">2 Checks</span></h2>
+<table>
+<thead><tr><th width="5%">ID</th><th width="20%">Check</th><th width="10%">Severity</th><th width="21%">Pass Condition</th><th width="21%">Warning Condition</th><th width="21%">Fail Condition</th></tr></thead>
+<tbody>
+<tr>
+                    <td><span class="check-id">T01</span></td>
+                    <td><span class="check-name">TikTok Pixel installed</span></td>
+                    <td><span class="sev-tag tag-critical">Critical</span></td>
+                    <td class="val-pass">Pixel firing on all relevant pages</td>
+                    <td class="val-warn">Firing on most pages (>90%)</td>
+                    <td class="val-fail">Pixel not installed or broken</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">T02</span></td>
+                    <td><span class="check-name">Events API + ttclid</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">Server-side events via Events API with ttclid passback</td>
+                    <td class="val-warn">Events API active but no ttclid passback</td>
+                    <td class="val-fail">No server-side tracking</td>
+                </tr>
+</tbody></table>
+<h2 class="category-title" style="color:#EE1D52">Bidding & Learning <span class="category-badge">3 Checks</span></h2>
+<table>
+<thead><tr><th width="5%">ID</th><th width="20%">Check</th><th width="10%">Severity</th><th width="21%">Pass Condition</th><th width="21%">Warning Condition</th><th width="21%">Fail Condition</th></tr></thead>
+<tbody>
+<tr>
+                    <td><span class="check-id">T11</span></td>
+                    <td><span class="check-name">Bid strategy</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">Lowest Cost for volume; Cost Cap for efficiency</td>
+                    <td class="val-warn">—</td>
+                    <td class="val-fail">Bid Cap set too aggressively (severe under-delivery)</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">T12</span></td>
+                    <td><span class="check-name">Budget sufficiency</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">Daily budget ≥50x target CPA per ad group</td>
+                    <td class="val-warn">20-49x CPA</td>
+                    <td class="val-fail"><20x CPA per ad group</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">T13</span></td>
+                    <td><span class="check-name">Learning phase</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">Ad groups achieving ≥50 conversions/week</td>
+                    <td class="val-warn">25-50 conversions/week</td>
+                    <td class="val-fail"><25 conversions/week (stuck in learning)</td>
+                </tr>
+</tbody></table>
+<h2 class="category-title" style="color:#EE1D52">Structure & Settings <span class="category-badge">5 Checks</span></h2>
+<table>
+<thead><tr><th width="5%">ID</th><th width="20%">Check</th><th width="10%">Severity</th><th width="21%">Pass Condition</th><th width="21%">Warning Condition</th><th width="21%">Fail Condition</th></tr></thead>
+<tbody>
+<tr>
+                    <td><span class="check-id">T03</span></td>
+                    <td><span class="check-name">Campaign structure</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">Separate campaigns for prospecting vs retargeting</td>
+                    <td class="val-warn">—</td>
+                    <td class="val-fail">Prospecting and retargeting mixed</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">T04</span></td>
+                    <td><span class="check-name">Smart+ utilization</span></td>
+                    <td><span class="sev-tag tag-medium">Medium</span></td>
+                    <td class="val-pass">Smart+ campaigns tested with modular automation (per-module: targeting, budget, creative, placement)</td>
+                    <td class="val-warn">—</td>
+                    <td class="val-fail">Not tested (42% adoption, 1.41-1.67 median ROAS; modular since Oct 2025)</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">T14</span></td>
+                    <td><span class="check-name">Search Ads Toggle</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">Search Ads Toggle enabled for all campaigns</td>
+                    <td class="val-warn">—</td>
+                    <td class="val-fail">Search Ads Toggle OFF</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">T15</span></td>
+                    <td><span class="check-name">Placement selection</span></td>
+                    <td><span class="sev-tag tag-medium">Medium</span></td>
+                    <td class="val-pass">Appropriate placements selected (TikTok, Pangle, etc.)</td>
+                    <td class="val-warn">Default placements without review</td>
+                    <td class="val-fail">—</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">T16</span></td>
+                    <td><span class="check-name">Dayparting</span></td>
+                    <td><span class="sev-tag tag-low">Low</span></td>
+                    <td class="val-pass">Ad schedule aligned with target audience activity</td>
+                    <td class="val-warn">—</td>
+                    <td class="val-fail">No schedule despite clear patterns</td>
+                </tr>
+</tbody></table>
+<h2 class="category-title" style="color:#EE1D52">Performance <span class="category-badge">3 Checks</span></h2>
+<table>
+<thead><tr><th width="5%">ID</th><th width="20%">Check</th><th width="10%">Severity</th><th width="21%">Pass Condition</th><th width="21%">Warning Condition</th><th width="21%">Fail Condition</th></tr></thead>
+<tbody>
+<tr>
+                    <td><span class="check-id">T17</span></td>
+                    <td><span class="check-name">CTR benchmark</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">CTR ≥1.0% for in-feed ads</td>
+                    <td class="val-warn">CTR 0.5-1.0%</td>
+                    <td class="val-fail">CTR <0.5%</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">T18</span></td>
+                    <td><span class="check-name">CPA target</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">CPA within target range</td>
+                    <td class="val-warn">CPA 1.5-3x target</td>
+                    <td class="val-fail">CPA >3x target (trigger 3x Kill Rule)</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">T19</span></td>
+                    <td><span class="check-name">Video completion rate</span></td>
+                    <td><span class="sev-tag tag-medium">Medium</span></td>
+                    <td class="val-pass">Average video watch time ≥6 seconds</td>
+                    <td class="val-warn">3-6 seconds</td>
+                    <td class="val-fail"><3 seconds average watch time</td>
+                </tr>
+</tbody></table>
+</div>
+<div class="platform-content " id="microsoft">
+<h2 class="category-title" style="color:#00A1F1">Technical Setup <span class="category-badge">3 Checks</span></h2>
+<table>
+<thead><tr><th width="5%">ID</th><th width="20%">Check</th><th width="10%">Severity</th><th width="21%">Pass Condition</th><th width="21%">Warning Condition</th><th width="21%">Fail Condition</th></tr></thead>
+<tbody>
+<tr>
+                    <td><span class="check-id">MS01</span></td>
+                    <td><span class="check-name">UET tag installed</span></td>
+                    <td><span class="sev-tag tag-critical">Critical</span></td>
+                    <td class="val-pass">Universal Event Tracking tag firing on all pages</td>
+                    <td class="val-warn">Firing on most pages (>90%)</td>
+                    <td class="val-fail">UET tag not installed or broken</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">MS02</span></td>
+                    <td><span class="check-name">Enhanced conversions</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">Enhanced conversions enabled for improved matching</td>
+                    <td class="val-warn">—</td>
+                    <td class="val-fail">Not enabled</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">MS03</span></td>
+                    <td><span class="check-name">Google Ads import validation</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">If imported: all settings verified (URLs, extensions, bids)</td>
+                    <td class="val-warn">Minor discrepancies found</td>
+                    <td class="val-fail">Import errors not resolved (broken URLs, missing goals)</td>
+                </tr>
+</tbody></table>
+<h2 class="category-title" style="color:#00A1F1">Syndication & Bidding <span class="category-badge">4 Checks</span></h2>
+<table>
+<thead><tr><th width="5%">ID</th><th width="20%">Check</th><th width="10%">Severity</th><th width="21%">Pass Condition</th><th width="21%">Warning Condition</th><th width="21%">Fail Condition</th></tr></thead>
+<tbody>
+<tr>
+                    <td><span class="check-id">MS04</span></td>
+                    <td><span class="check-name">Brand syndication control</span></td>
+                    <td><span class="sev-tag tag-critical">Critical</span></td>
+                    <td class="val-pass">Brand campaigns excluded from syndicated partners OR low-performers excluded</td>
+                    <td class="val-warn">Partners enabled, monitored regularly</td>
+                    <td class="val-fail">Brand campaigns on syndicated partners, never reviewed (massive budget waste risk)</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">MS05</span></td>
+                    <td><span class="check-name">Audience Network settings</span></td>
+                    <td><span class="sev-tag tag-medium">Medium</span></td>
+                    <td class="val-pass">Audience Network enabled only if testing intentionally</td>
+                    <td class="val-warn">—</td>
+                    <td class="val-fail">Audience Network ON by default without review</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">MS06</span></td>
+                    <td><span class="check-name">Bid strategy alignment</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">Strategy matches goal + conversion volume; targets 20-35% lower than Google</td>
+                    <td class="val-warn">Strategy matches but targets not adjusted for Bing</td>
+                    <td class="val-fail">Mismatched strategy for conversion volume</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">MS07</span></td>
+                    <td><span class="check-name">Target New Customers (PMax)</span></td>
+                    <td><span class="sev-tag tag-medium">Medium</span></td>
+                    <td class="val-pass">"Target New Customers" enabled for growth campaigns (Beta 2026)</td>
+                    <td class="val-warn">—</td>
+                    <td class="val-fail">Not tested for eligible PMax campaigns</td>
+                </tr>
+</tbody></table>
+<h2 class="category-title" style="color:#00A1F1">Structure & Audience <span class="category-badge">3 Checks</span></h2>
+<table>
+<thead><tr><th width="5%">ID</th><th width="20%">Check</th><th width="10%">Severity</th><th width="21%">Pass Condition</th><th width="21%">Warning Condition</th><th width="21%">Fail Condition</th></tr></thead>
+<tbody>
+<tr>
+                    <td><span class="check-id">MS08</span></td>
+                    <td><span class="check-name">Campaign structure</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">Mirrors Google structure (if imported) or follows best practices</td>
+                    <td class="val-warn">Minor structural issues</td>
+                    <td class="val-fail">Disorganized structure, no naming convention</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">MS09</span></td>
+                    <td><span class="check-name">Budget allocation</span></td>
+                    <td><span class="sev-tag tag-medium">Medium</span></td>
+                    <td class="val-pass">Budget proportional to Bing search volume (typically 20-30% of Google)</td>
+                    <td class="val-warn">Slightly over/under-allocated</td>
+                    <td class="val-fail">Budget >50% of Google budget (over-investment)</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">MS10</span></td>
+                    <td><span class="check-name">LinkedIn profile targeting</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">LinkedIn targeting utilized for B2B (company, industry, job function)</td>
+                    <td class="val-warn">Partial LinkedIn targeting</td>
+                    <td class="val-fail">No LinkedIn targeting for B2B campaigns (unique advantage missed)</td>
+                </tr>
+</tbody></table>
+<h2 class="category-title" style="color:#00A1F1">Creative & Extensions <span class="category-badge">5 Checks</span></h2>
+<table>
+<thead><tr><th width="5%">ID</th><th width="20%">Check</th><th width="10%">Severity</th><th width="21%">Pass Condition</th><th width="21%">Warning Condition</th><th width="21%">Fail Condition</th></tr></thead>
+<tbody>
+<tr>
+                    <td><span class="check-id">MS11</span></td>
+                    <td><span class="check-name">RSA asset count</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">≥8 headlines, ≥3 descriptions per RSA</td>
+                    <td class="val-warn">3-7 headlines, 2 descriptions</td>
+                    <td class="val-fail"><3 headlines (minimum)</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">MS12</span></td>
+                    <td><span class="check-name">Multimedia Ads</span></td>
+                    <td><span class="sev-tag tag-medium">Medium</span></td>
+                    <td class="val-pass">Multimedia Ads tested (unique rich visual format)</td>
+                    <td class="val-warn">—</td>
+                    <td class="val-fail">Not tested</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">MS13</span></td>
+                    <td><span class="check-name">Ad copy uniqueness</span></td>
+                    <td><span class="sev-tag tag-medium">Medium</span></td>
+                    <td class="val-pass">Ad copy optimized for Bing demographics (older, affluent, educated)</td>
+                    <td class="val-warn">Same copy as Google, untested</td>
+                    <td class="val-fail">—</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">MS19</span></td>
+                    <td><span class="check-name">Action Extension</span></td>
+                    <td><span class="sev-tag tag-medium">Medium</span></td>
+                    <td class="val-pass">Action Extension utilized (unique to Microsoft)</td>
+                    <td class="val-warn">—</td>
+                    <td class="val-fail">Not tested</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">MS20</span></td>
+                    <td><span class="check-name">Filter Link Extension</span></td>
+                    <td><span class="sev-tag tag-medium">Medium</span></td>
+                    <td class="val-pass">Filter Link Extension tested for product/service categories</td>
+                    <td class="val-warn">—</td>
+                    <td class="val-fail">Not tested</td>
+                </tr>
+</tbody></table>
+<h2 class="category-title" style="color:#00A1F1">Settings & Performance <span class="category-badge">5 Checks</span></h2>
+<table>
+<thead><tr><th width="5%">ID</th><th width="20%">Check</th><th width="10%">Severity</th><th width="21%">Pass Condition</th><th width="21%">Warning Condition</th><th width="21%">Fail Condition</th></tr></thead>
+<tbody>
+<tr>
+                    <td><span class="check-id">MS14</span></td>
+                    <td><span class="check-name">Copilot placement</span></td>
+                    <td><span class="sev-tag tag-medium">Medium</span></td>
+                    <td class="val-pass">Copilot chat placement enabled for PMax campaigns</td>
+                    <td class="val-warn">—</td>
+                    <td class="val-fail">Not enabled (73% higher CTR opportunity)</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">MS15</span></td>
+                    <td><span class="check-name">Conversion goals</span></td>
+                    <td><span class="sev-tag tag-high">High</span></td>
+                    <td class="val-pass">Goals configured natively (not relying on Google-imported goals)</td>
+                    <td class="val-warn">Imported goals verified and working</td>
+                    <td class="val-fail">Imported goals not verified</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">MS16</span></td>
+                    <td><span class="check-name">CPC vs Google comparison</span></td>
+                    <td><span class="sev-tag tag-medium">Medium</span></td>
+                    <td class="val-pass">Microsoft CPC 20-40% lower than Google for same keywords</td>
+                    <td class="val-warn">CPC within 0-20% of Google</td>
+                    <td class="val-fail">CPC equal to or higher than Google</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">MS17</span></td>
+                    <td><span class="check-name">Conversion rate comparison</span></td>
+                    <td><span class="sev-tag tag-medium">Medium</span></td>
+                    <td class="val-pass">Microsoft CVR comparable to Google</td>
+                    <td class="val-warn">CVR 25-50% lower</td>
+                    <td class="val-fail">CVR >50% lower than Google</td>
+                </tr>
+<tr>
+                    <td><span class="check-id">MS18</span></td>
+                    <td><span class="check-name">Impression share</span></td>
+                    <td><span class="sev-tag tag-medium">Medium</span></td>
+                    <td class="val-pass">IS tracked for brand and top non-brand terms</td>
+                    <td class="val-warn">Partially tracked</td>
+                    <td class="val-fail">Not tracked</td>
+                </tr>
+</tbody></table>
+</div>
+<div class="platform-content" id="benchmarks">
+<div class="markdown-body">
+<h1>Industry Benchmarks 2026</h1>
+<!-- Updated: 2026-02-10 -->
+<!-- Sources: Claude Research (WordStream/LocaliQ 16K campaigns, Triple Whale 2025), Gemini Research -->
+
+<h2>Google Ads — Search Benchmarks</h2>
+<h3>All Industries Average (WordStream/LocaliQ 2025, 16K campaigns)</h3>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Average</th>
+<th>YoY Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CTR</td>
+<td>6.66%</td>
+<td>+3.74%</td>
+</tr>
+<tr>
+<td>CPC</td>
+<td>$5.26</td>
+<td>Up for 87% of industries (fifth consecutive year of increases)</td>
+</tr>
+<tr>
+<td>CVR</td>
+<td>7.52%</td>
+<td>Up for 65% of industries</td>
+</tr>
+<tr>
+<td>CPL</td>
+<td>~$70</td>
+<td>+5%</td>
+</tr>
+</tbody>
+</table>
+<h3>By Industry (Search)</h3>
+<table>
+<thead>
+<tr>
+<th>Industry</th>
+<th>CPC</th>
+<th>CTR</th>
+<th>CVR</th>
+<th>CPL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Arts &amp; Entertainment</td>
+<td>$1.60</td>
+<td>13.10%</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Travel</td>
+<td>$2.12</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Restaurants</td>
+<td>$2.05</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>E-commerce</td>
+<td>$1.15</td>
+<td>4.13%</td>
+<td>2.81%</td>
+<td>—</td>
+</tr>
+<tr>
+<td>B2B SaaS</td>
+<td>$4.50-$8.00</td>
+<td>4.28%</td>
+<td>1.65%</td>
+<td>$100-$200</td>
+</tr>
+<tr>
+<td>Education</td>
+<td>$6.23</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Local Services</td>
+<td>$7.85-$15.00</td>
+<td>5.50%-6.37%</td>
+<td>7.33%-15.0%</td>
+<td>$90.92</td>
+</tr>
+<tr>
+<td>Dental</td>
+<td>$7.85</td>
+<td>5.44%</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Healthcare</td>
+<td>$40+</td>
+<td>4.90%</td>
+<td>3.10%</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Legal</td>
+<td>$8.58-$9.21</td>
+<td>5.20%-5.97%</td>
+<td>4.60%-5.09%</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Finance</td>
+<td>$3.46-$3.77</td>
+<td>4.65%-8.33%</td>
+<td>2.55%-3.50%</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Real Estate</td>
+<td>$1.55-$2.53</td>
+<td>8.43%</td>
+<td>3.28%</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<h3>E-commerce Specific (Triple Whale 2025)</h3>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Median</th>
+<th>YoY Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CPA</td>
+<td>$23.74</td>
+<td>+12.35%</td>
+</tr>
+<tr>
+<td>CPM</td>
+<td>$12.79</td>
+<td>+10.01%</td>
+</tr>
+<tr>
+<td>ROAS</td>
+<td>3.68</td>
+<td>-10.03%</td>
+</tr>
+</tbody>
+</table>
+<p>Note: CTR improved across all 14 tracked industries while CVR declined in 13 of 14.</p>
+<h2>Meta Ads Benchmarks</h2>
+<h3>By Objective (WordStream 2025, 1K campaigns)</h3>
+<table>
+<thead>
+<tr>
+<th>Objective</th>
+<th>CTR</th>
+<th>CPC</th>
+<th>CVR</th>
+<th>CPL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Traffic (all)</td>
+<td>1.71%</td>
+<td>$0.70</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Leads (all)</td>
+<td>2.59%</td>
+<td>$1.92</td>
+<td>7.72%</td>
+<td>$27.66</td>
+</tr>
+</tbody>
+</table>
+<h3>ROAS Benchmarks</h3>
+<table>
+<thead>
+<tr>
+<th>Segment</th>
+<th>ROAS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>All industries median</td>
+<td>2.19:1</td>
+</tr>
+<tr>
+<td>Retargeting</td>
+<td>3.61:1</td>
+</tr>
+<tr>
+<td>Advantage+ Sales</td>
+<td>4.52:1</td>
+</tr>
+</tbody>
+</table>
+<h3>CPM by Industry</h3>
+<table>
+<thead>
+<tr>
+<th>Industry</th>
+<th>CPM</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Arts &amp; Entertainment</td>
+<td>$5.82 (lowest)</td>
+</tr>
+<tr>
+<td>Most industries</td>
+<td>$6-$8</td>
+</tr>
+<tr>
+<td>E-commerce</td>
+<td>$12.50</td>
+</tr>
+<tr>
+<td>Local Services</td>
+<td>$18.00</td>
+</tr>
+<tr>
+<td>Healthcare</td>
+<td>$28.00</td>
+</tr>
+<tr>
+<td>B2B SaaS</td>
+<td>$35.00</td>
+</tr>
+<tr>
+<td>Healthcare (highest)</td>
+<td>$36.82</td>
+</tr>
+<tr>
+<td>Legal</td>
+<td>$45.00</td>
+</tr>
+<tr>
+<td>Finance</td>
+<td>$50.00</td>
+</tr>
+</tbody>
+</table>
+<h3>CPC Trend</h3>
+<ul>
+<li>January 2026: $0.85 (24% below prior January)</li>
+<li>November 2025 peak: $1.32 (Q4 surge)</li>
+</ul>
+<h3>Creative Fatigue Thresholds</h3>
+<table>
+<thead>
+<tr>
+<th>Signal</th>
+<th>Warning</th>
+<th>Fail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Frequency (prospecting)</td>
+<td>&gt;3</td>
+<td>&gt;5</td>
+</tr>
+<tr>
+<td>Frequency (retargeting)</td>
+<td>&gt;8</td>
+<td>&gt;12</td>
+</tr>
+<tr>
+<td>CTR decline over 14 days</td>
+<td>—</td>
+<td>&gt;20%</td>
+</tr>
+<tr>
+<td>Exposures before conversion drop (~45%)</td>
+<td>4</td>
+<td>—</td>
+</tr>
+<tr>
+<td>TOF creative lifespan</td>
+<td>3-4 weeks</td>
+<td>—</td>
+</tr>
+<tr>
+<td>BOF creative lifespan</td>
+<td>6-7 weeks</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<h2>LinkedIn Ads Benchmarks</h2>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Benchmark</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Average CPC</td>
+<td>$5-$7 globally; median $3.94</td>
+</tr>
+<tr>
+<td>Average CPM</td>
+<td>$31-$38</td>
+</tr>
+<tr>
+<td>CTR (Sponsored Content)</td>
+<td>0.44%-0.65%</td>
+</tr>
+<tr>
+<td>CTR (exceptional)</td>
+<td>&gt;1.0%</td>
+</tr>
+<tr>
+<td>Average CPL</td>
+<td>$60-$150+</td>
+</tr>
+<tr>
+<td>Lead Gen Form CVR</td>
+<td>13% (3.25× higher than landing pages)</td>
+</tr>
+<tr>
+<td>Message Ads CTR</td>
+<td>3% (30% open rate)</td>
+</tr>
+<tr>
+<td>Conversation Ads</td>
+<td>50% open rate, 10-12% CTR</td>
+</tr>
+<tr>
+<td>B2B ROAS</td>
+<td>113% ($1.13 per $1)</td>
+</tr>
+<tr>
+<td>TLA CPC</td>
+<td>$2.29-$4.14 (vs $13.23 standard)</td>
+</tr>
+<tr>
+<td>TLA CTR</td>
+<td>1.7× higher than standard</td>
+</tr>
+<tr>
+<td>Min daily budget</td>
+<td>$10/day</td>
+</tr>
+</tbody>
+</table>
+<h3>CPL by Industry</h3>
+<table>
+<thead>
+<tr>
+<th>Industry</th>
+<th>CPL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Education</td>
+<td>$64</td>
+</tr>
+<tr>
+<td>Media</td>
+<td>$65</td>
+</tr>
+<tr>
+<td>Retail</td>
+<td>$80</td>
+</tr>
+<tr>
+<td>Manufacturing</td>
+<td>$100</td>
+</tr>
+<tr>
+<td>Finance</td>
+<td>$100</td>
+</tr>
+<tr>
+<td>Software &amp; IT</td>
+<td>$125</td>
+</tr>
+<tr>
+<td>Healthcare</td>
+<td>$125</td>
+</tr>
+</tbody>
+</table>
+<h3>Cost Factors</h3>
+<ul>
+<li>Senior decision-makers (VP/Director/C-suite): $6.40+ CPC</li>
+<li>North America premium: 40-50% above global averages</li>
+<li>CPC YoY trend: +8% (2025)</li>
+<li>Q3 highest CPC ($15.72); Q4/Q1 typically lower</li>
+</ul>
+<h2>TikTok Ads Benchmarks</h2>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Range</th>
+<th>Average</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CPM</td>
+<td>$3.21-$10</td>
+<td>~$4.26</td>
+</tr>
+<tr>
+<td>CPC</td>
+<td>$0.20-$2.00</td>
+<td>~$1.00</td>
+</tr>
+<tr>
+<td>CTR</td>
+<td>0.5%-1.5%</td>
+<td>~0.84%</td>
+</tr>
+<tr>
+<td>CVR</td>
+<td>0.3%-1.0%</td>
+<td>~0.46%</td>
+</tr>
+<tr>
+<td>Engagement Rate</td>
+<td>5-16%</td>
+<td>Far exceeds FB 0.09%, IG 1.22%</td>
+</tr>
+</tbody>
+</table>
+<h3>Format Comparison</h3>
+<table>
+<thead>
+<tr>
+<th>Format</th>
+<th>CTR</th>
+<th>CPA</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Spark Ads</td>
+<td>~3%</td>
+<td>~$60</td>
+</tr>
+<tr>
+<td>Standard In-Feed</td>
+<td>~2%</td>
+<td>~$100</td>
+</tr>
+</tbody>
+</table>
+<h3>Key Thresholds</h3>
+<ul>
+<li>Minimum campaign budget: $50/day</li>
+<li>Minimum ad group budget: $20/day</li>
+<li>Learning phase exit: ~50 conversions in 7 days</li>
+<li>TikTok Shop CVR: &gt;10% (vs 0.46-2.4% standard)</li>
+<li>CPM advantage: 40-60% cheaper than Meta</li>
+</ul>
+<h3>Smart+ Performance</h3>
+<ul>
+<li>Median ROAS: 1.41-1.67</li>
+<li>Adoption: 42% of US TikTok performance campaigns</li>
+</ul>
+<h2>Microsoft Ads Benchmarks</h2>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Value</th>
+<th>vs Google</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Average CPC</td>
+<td>$1.20-$1.55</td>
+<td>20-35% discount</td>
+</tr>
+<tr>
+<td>Average CTR</td>
+<td>2.83-3.1%</td>
+<td>Higher than Google ~2.0%</td>
+</tr>
+<tr>
+<td>Copilot CTR</td>
+<td>73% higher</td>
+<td>vs traditional search</td>
+</tr>
+<tr>
+<td>Copilot CVR</td>
+<td>16% stronger</td>
+<td>vs traditional search</td>
+</tr>
+<tr>
+<td>Users click paid ads</td>
+<td>25% more often</td>
+<td>vs Google users</td>
+</tr>
+<tr>
+<td>Higher ROAS reported</td>
+<td>37% of advertisers</td>
+<td>vs Google</td>
+</tr>
+</tbody>
+</table>
+<h3>Copilot Checkout (January 2026)</h3>
+<ul>
+<li>Users discover, compare, and purchase within Copilot conversations</li>
+<li>194% more likely to purchase when shopping intent is present</li>
+<li>Ads in Copilot must be clearly labeled</li>
+</ul>
+<h3>User Demographics</h3>
+<ul>
+<li>~50% in top 25% household incomes</li>
+<li>34% hold degrees</li>
+<li>45-64 age group: 38% of searches</li>
+<li>US all-devices share: 8.78% (record)</li>
+<li>US desktop share: 16.75-17.58%</li>
+<li>With Yahoo/AOL partners: ~25% US desktop</li>
+</ul>
+<h2>ROAS Benchmarks by Industry (Cross-Platform)</h2>
+<table>
+<thead>
+<tr>
+<th>Industry</th>
+<th>Google</th>
+<th>Meta</th>
+<th>LinkedIn</th>
+<th>TikTok</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E-commerce</td>
+<td>3.68</td>
+<td>2.19-4.52 (ASC)</td>
+<td>N/A</td>
+<td>1.41-1.67</td>
+</tr>
+<tr>
+<td>B2B SaaS</td>
+<td>N/A</td>
+<td>N/A</td>
+<td>1.13</td>
+<td>N/A</td>
+</tr>
+<tr>
+<td>Legal</td>
+<td>3.0</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Finance</td>
+<td>3.5</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Healthcare</td>
+<td>2.8</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Local Services</td>
+<td>5.0</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<h2>Landing Page Benchmarks</h2>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mobile traffic share</td>
+<td>82.9%</td>
+</tr>
+<tr>
+<td>1s load → CVR vs 5s load</td>
+<td>3× higher</td>
+</tr>
+<tr>
+<td>1s delay</td>
+<td>-7% conversions</td>
+</tr>
+<tr>
+<td>Median CVR across industries</td>
+<td>6.6%</td>
+</tr>
+<tr>
+<td>Top 10% CVR</td>
+<td>20%+</td>
+</tr>
+<tr>
+<td>QS landing page high → CPC impact</td>
+<td>50% discount</td>
+</tr>
+<tr>
+<td>QS landing page low → CPC impact</td>
+<td>400% extra</td>
+</tr>
+</tbody>
+</table>
+<h2>Minimum Viable Ad Budgets</h2>
+<table>
+<thead>
+<tr>
+<th>Platform</th>
+<th>Minimum Monthly</th>
+<th>Rationale</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Google Ads</td>
+<td>$1,000+</td>
+<td>Need 15+ conversions/month for Smart Bidding</td>
+</tr>
+<tr>
+<td>Meta Ads</td>
+<td>$600-$800</td>
+<td>Need 50 conv/week per ad set for learning</td>
+</tr>
+<tr>
+<td>LinkedIn Ads</td>
+<td>$3,000+</td>
+<td>High CPCs ($5-$35) require scale</td>
+</tr>
+<tr>
+<td>TikTok Ads</td>
+<td>$300+</td>
+<td>Low CPMs but need creative volume</td>
+</tr>
+<tr>
+<td>Microsoft Ads</td>
+<td>20-30% of Google budget</td>
+<td>Proportional to search volume</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<div class="platform-content" id="specs">
+<div class="markdown-body">
+<h1>Platform Creative Specifications</h1>
+<!-- Updated: 2026-02-10 -->
+<!-- Sources: Google Research PDF 3, Claude Research -->
+
+<h2>Google Ads</h2>
+<h3>Responsive Search Ads (RSA)</h3>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Min</th>
+<th>Max</th>
+<th>Char Limit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Headlines</td>
+<td>3</td>
+<td>15</td>
+<td>30 chars each</td>
+</tr>
+<tr>
+<td>Descriptions</td>
+<td>2</td>
+<td>4</td>
+<td>90 chars each</td>
+</tr>
+<tr>
+<td>Display Paths</td>
+<td>—</td>
+<td>2</td>
+<td>15 chars each</td>
+</tr>
+<tr>
+<td>Final URL</td>
+<td>1</td>
+<td>1</td>
+<td>Required</td>
+</tr>
+</tbody>
+</table>
+<p>Best practice: 8-10 headlines, 2-3 descriptions (Claude), 12-15 for Excellent (Google).</p>
+<p><strong>Pinning Rules:</strong>
+- Pin 1 headline to Position 1 (brand/main keyword)
+- Pin 1 headline to Position 2 (secondary angle)
+- Each pinned position: provide 2-3 variants
+- Leave Position 3 unpinned
+- Never pin all positions (kills Ad Strength)</p>
+<p><strong>Dynamic Insertion:</strong>
+<code>{KeyWord:Default Text}              # Keyword insertion
+{COUNTDOWN(YYYY/MM/DD HH:MM:SS)}   # Countdown timer
+{LOCATION(City)}                    # Location insertion
+{CUSTOMIZER.attribute:default}      # Ad customizer</code></p>
+<h3>Performance Max Asset Groups</h3>
+<table>
+<thead>
+<tr>
+<th>Asset Type</th>
+<th>Spec</th>
+<th>Max Per Group</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Marketing Image</td>
+<td>1200×628 (1.91:1)</td>
+<td>20 total</td>
+</tr>
+<tr>
+<td>Square Image</td>
+<td>1200×1200 (1:1)</td>
+<td>(in 20)</td>
+</tr>
+<tr>
+<td>Portrait Image</td>
+<td>960×1200 (4:5)</td>
+<td>(in 20)</td>
+</tr>
+<tr>
+<td>Logo (landscape)</td>
+<td>1200×300 (4:1)</td>
+<td>5 total</td>
+</tr>
+<tr>
+<td>Logo (square)</td>
+<td>1200×1200 (1:1)</td>
+<td>(in 5)</td>
+</tr>
+<tr>
+<td>Video (landscape)</td>
+<td>1920×1080 (16:9)</td>
+<td>5 total</td>
+</tr>
+<tr>
+<td>Video (square)</td>
+<td>1080×1080 (1:1)</td>
+<td>(in 5)</td>
+</tr>
+<tr>
+<td>Video (vertical)</td>
+<td>1080×1920 (9:16)</td>
+<td>5 vertical</td>
+</tr>
+<tr>
+<td>Headlines</td>
+<td>30 chars</td>
+<td>5</td>
+</tr>
+<tr>
+<td>Long Headlines</td>
+<td>90 chars</td>
+<td>5</td>
+</tr>
+<tr>
+<td>Descriptions</td>
+<td>90 chars</td>
+<td>5</td>
+</tr>
+<tr>
+<td>Short Description</td>
+<td>60 chars</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Business Name</td>
+<td>25 chars</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Image:</strong> Min 128×128, max 5120×5120, max 5MB, JPG/PNG
+<strong>Video:</strong> Min 10s, rec 60s, min 480p, rec 1080p+, MP4/MOV, max 256MB</p>
+<h3>YouTube Ad Formats</h3>
+<table>
+<thead>
+<tr>
+<th>Format</th>
+<th>Ratio</th>
+<th>Resolution</th>
+<th>Duration</th>
+<th>Skip</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Skippable In-Stream</td>
+<td>16:9</td>
+<td>1920×1080</td>
+<td>12s-3min (rec 15-30s)</td>
+<td>After 5s</td>
+</tr>
+<tr>
+<td>Non-Skippable</td>
+<td>16:9</td>
+<td>1920×1080</td>
+<td>15-60s (expanded 2025)</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Bumper</td>
+<td>16:9</td>
+<td>1920×1080</td>
+<td>≤6s</td>
+<td>No</td>
+</tr>
+<tr>
+<td>In-Feed</td>
+<td>16:9</td>
+<td>1920×1080</td>
+<td>Any</td>
+<td>N/A</td>
+</tr>
+<tr>
+<td>YouTube Shorts</td>
+<td>9:16</td>
+<td>1080×1920</td>
+<td>≤60s</td>
+<td>Swipe</td>
+</tr>
+</tbody>
+</table>
+<p><strong>YouTube Shorts Safe Zone:</strong> Center 1080×1420px. Bottom 480px = UI overlay.</p>
+<h3>Google Extensions / Assets</h3>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Char Limit</th>
+<th>Max Count</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sitelink</td>
+<td>25 text, 35 desc ×2</td>
+<td>20</td>
+<td>Min 4 rec; +3.5% conv with 6</td>
+</tr>
+<tr>
+<td>Callout</td>
+<td>25 chars</td>
+<td>20</td>
+<td>Min 4 rec</td>
+</tr>
+<tr>
+<td>Structured Snippet</td>
+<td>25 chars</td>
+<td>2 sets</td>
+<td>Predefined headers</td>
+</tr>
+<tr>
+<td>Image</td>
+<td>1:1 or 1.91:1</td>
+<td>20</td>
+<td>Min 1MB</td>
+</tr>
+<tr>
+<td>Call</td>
+<td>Phone number</td>
+<td>1</td>
+<td>With call tracking</td>
+</tr>
+<tr>
+<td>Lead Form</td>
+<td>30 headline, 200 desc</td>
+<td>1</td>
+<td>Privacy URL required</td>
+</tr>
+<tr>
+<td>Price</td>
+<td>25 header, 25 desc</td>
+<td>8 items</td>
+<td>Min 3</td>
+</tr>
+<tr>
+<td>Promotion</td>
+<td>20 item</td>
+<td>1</td>
+<td>Schedulable</td>
+</tr>
+</tbody>
+</table>
+<h3>Ad Strength Scoring</h3>
+<ul>
+<li>Headline uniqueness (Levenshtein distance)</li>
+<li>Keyword inclusion in headlines</li>
+<li>3-7 headlines = Poor/Average, 8-10 = Good, 11-15 = Excellent</li>
+<li>"Excellent" → ~12-15% more conversions (diagnostic, not direct factor)</li>
+</ul>
+<hr />
+<h2>Meta Ads</h2>
+<h3>Image Specs</h3>
+<table>
+<thead>
+<tr>
+<th>Placement</th>
+<th>Ratio</th>
+<th>Size</th>
+<th>Max</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Feed (preferred)</td>
+<td>4:5</td>
+<td>1080×1350</td>
+<td>30MB</td>
+</tr>
+<tr>
+<td>Feed (supported)</td>
+<td>1:1</td>
+<td>1080×1080</td>
+<td>30MB</td>
+</tr>
+<tr>
+<td>Stories/Reels</td>
+<td>9:16</td>
+<td>1080×1920</td>
+<td>30MB</td>
+</tr>
+<tr>
+<td>Right Column</td>
+<td>1:1</td>
+<td>1080×1080</td>
+<td>30MB</td>
+</tr>
+<tr>
+<td>Min width: 600px (1080px rec). No hard 20% text rule but AI penalizes heavy text.</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h3>Video Specs</h3>
+<table>
+<thead>
+<tr>
+<th>Placement</th>
+<th>Ratio</th>
+<th>Resolution</th>
+<th>Max Duration</th>
+<th>Max Size</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Feed</td>
+<td>4:5 (pref)</td>
+<td>1080×1350</td>
+<td>241 min</td>
+<td>4GB</td>
+</tr>
+<tr>
+<td>Feed</td>
+<td>1:1</td>
+<td>1080×1080</td>
+<td>241 min</td>
+<td>4GB</td>
+</tr>
+<tr>
+<td>Stories</td>
+<td>9:16</td>
+<td>1080×1920</td>
+<td>120s</td>
+<td>4GB</td>
+</tr>
+<tr>
+<td>Reels</td>
+<td>9:16</td>
+<td>1080×1920</td>
+<td>90s (rec 15-30s)</td>
+<td>4GB</td>
+</tr>
+<tr>
+<td>In-Stream</td>
+<td>16:9</td>
+<td>1920×1080</td>
+<td>15 min</td>
+<td>4GB</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Reels Safe Zone:</strong> Center 1080×1300px. Bottom 35% (~670px) = CTA, caption, reactions.</p>
+<h3>Text Limits</h3>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Recommended</th>
+<th>Max</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Primary Text</td>
+<td>125 chars</td>
+<td>2200</td>
+</tr>
+<tr>
+<td>Headline</td>
+<td>27-40 chars</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Description</td>
+<td>20 chars (carousel)</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Reels Primary</td>
+<td>72 chars</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<h3>Carousel</h3>
+<ul>
+<li>2-10 cards, all 1:1 (1080×1080)</li>
+<li>Per card: Headline 40 chars, Description 20 chars</li>
+<li>Unique URL per card supported</li>
+</ul>
+<h3>Advantage+ Creative Enhancements</h3>
+<p>Auto-adjustments when enabled: brightness/contrast, art filters, aspect ratio crops, music addition, text variations, video from static images. Test via A/B split.</p>
+<h3>Quality Rankings</h3>
+<p>Three signals: Quality Ranking, Engagement Rate Ranking, Conversion Rate Ranking.
+Rated: Above Average / Average / Below Average (10th, 35th, 55th percentile).</p>
+<hr />
+<h2>TikTok Ads</h2>
+<h3>Video Specs</h3>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Min Resolution</th>
+<th>Duration</th>
+<th>Max Size</th>
+<th>Min Bitrate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>In-Feed (Non-Spark)</td>
+<td>540×960 (9:16)</td>
+<td>5-60s</td>
+<td>500MB</td>
+<td>516kbps</td>
+</tr>
+<tr>
+<td>Spark Ads</td>
+<td>Organic specs</td>
+<td>Organic</td>
+<td>N/A</td>
+<td>N/A</td>
+</tr>
+<tr>
+<td>TopView</td>
+<td>720×1280 (9:16)</td>
+<td>5-60s</td>
+<td>500MB</td>
+<td>2500kbps</td>
+</tr>
+<tr>
+<td>Brand Takeover</td>
+<td>720×1280</td>
+<td>3-5s</td>
+<td>2MB img / 500MB vid</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p>Recommended: 1080×1920, MP4/MOV, H.264, audio required, captions required.</p>
+<h3>TikTok Safe Zone</h3>
+<p>```
+Top:    0-150px   → Status bar, account info
+Right:  0-140px   → Like, comment, share, profile
+Bottom: 0-450px   → Caption, music, CTA, nav bar</p>
+<p>SAFE BOX: X:40-940px, Y:150-1470px (900×1320px)
+```
+All critical text, logos, CTAs MUST be within safe box.</p>
+<h3>Smart+ Specs</h3>
+<ul>
+<li>Up to 30 ad groups per campaign</li>
+<li>Up to 50 creatives per asset group</li>
+<li>Symphony AI auto-generates variations</li>
+</ul>
+<hr />
+<h2>LinkedIn Ads</h2>
+<h3>Single Image</h3>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Spec</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Image (landscape)</td>
+<td>1200×627 (1.91:1)</td>
+</tr>
+<tr>
+<td>Image (square)</td>
+<td>1080×1080 (1:1) — better engagement</td>
+</tr>
+<tr>
+<td>Max file</td>
+<td>5MB, PNG/JPG</td>
+</tr>
+<tr>
+<td>Intro text</td>
+<td>150 chars rec / 600 max</td>
+</tr>
+<tr>
+<td>Headline</td>
+<td>70 chars rec / 200 max</td>
+</tr>
+<tr>
+<td>Description</td>
+<td>100 chars (desktop only)</td>
+</tr>
+<tr>
+<td>CTA Button</td>
+<td>Predefined list</td>
+</tr>
+</tbody>
+</table>
+<h3>Video</h3>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Spec</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Format</td>
+<td>MP4 required</td>
+</tr>
+<tr>
+<td>Size</td>
+<td>75KB - 500MB</td>
+</tr>
+<tr>
+<td>Duration</td>
+<td>3s - 30min (rec 15-30s)</td>
+</tr>
+<tr>
+<td>Resolution</td>
+<td>360p min (720p+ rec)</td>
+</tr>
+<tr>
+<td>Aspect Ratios</td>
+<td>16:9 (landscape), 1:1 (square), 9:16 (mobile only)</td>
+</tr>
+</tbody>
+</table>
+<h3>Document Ads</h3>
+<ul>
+<li>PDF, DOC, DOCX, PPT, PPTX</li>
+<li>100MB max, 300 pages max (10-20 rec)</li>
+</ul>
+<h3>Messaging</h3>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Component</th>
+<th>Limit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Message Ad</td>
+<td>Subject</td>
+<td>60 chars</td>
+</tr>
+<tr>
+<td>Message Ad</td>
+<td>Body</td>
+<td>1,500 chars</td>
+</tr>
+<tr>
+<td>Message Ad</td>
+<td>CTA</td>
+<td>20 chars</td>
+</tr>
+<tr>
+<td>Conversation Ad</td>
+<td>Intro</td>
+<td>500 chars</td>
+</tr>
+<tr>
+<td>Conversation Ad</td>
+<td>CTA buttons</td>
+<td>5 max, 25 chars each</td>
+</tr>
+</tbody>
+</table>
+<h3>Audience Requirements</h3>
+<ul>
+<li>Minimum: 500 members for delivery</li>
+<li>Recommended: 50,000-300,000</li>
+<li>Predictive Audiences seed: 300+ members</li>
+<li>Company list upload: up to 300,000</li>
+</ul>
+<hr />
+<h2>Microsoft Ads</h2>
+<h3>RSA (mirrors Google)</h3>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Limit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Headlines</td>
+<td>3-15, 30 chars each</td>
+</tr>
+<tr>
+<td>Descriptions</td>
+<td>2-4, 90 chars each</td>
+</tr>
+<tr>
+<td>Display Paths</td>
+<td>2, 15 chars each</td>
+</tr>
+</tbody>
+</table>
+<h3>Multimedia Ads (unique)</h3>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Spec</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Image</td>
+<td>1200×628 (1.91:1)</td>
+</tr>
+<tr>
+<td>Short Headline</td>
+<td>30 chars</td>
+</tr>
+<tr>
+<td>Long Headline</td>
+<td>90 chars</td>
+</tr>
+<tr>
+<td>Description</td>
+<td>90 chars</td>
+</tr>
+<tr>
+<td>Business Name</td>
+<td>25 chars</td>
+</tr>
+</tbody>
+</table>
+<h3>Microsoft-Unique Extensions</h3>
+<table>
+<thead>
+<tr>
+<th>Extension</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Action Extension</td>
+<td>Predefined action buttons</td>
+</tr>
+<tr>
+<td>Filter Link Extension</td>
+<td>Category-based deep links</td>
+</tr>
+<tr>
+<td>Review Extension</td>
+<td>Third-party review quotes</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>Cross-Platform Standards</h2>
+<h3>Universal Safe Zone (Vertical Video)</h3>
+<p>For content running across TikTok + Reels + Shorts + Stories:
+<code>Safe intersection: 900×1000px center
+X: 40-940px (900px wide)
+Y: 450-1450px (1000px tall)</code></p>
+<h3>Character Normalization</h3>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Safe Limit</th>
+<th>Strictest Platform</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Short headline</td>
+<td>30 chars</td>
+<td>Google/Microsoft RSA</td>
+</tr>
+<tr>
+<td>Long headline</td>
+<td>70 chars</td>
+<td>LinkedIn recommended</td>
+</tr>
+<tr>
+<td>Primary description</td>
+<td>90 chars</td>
+<td>Google/Microsoft RSA</td>
+</tr>
+<tr>
+<td>Short description</td>
+<td>25 chars</td>
+<td>Extension callouts</td>
+</tr>
+</tbody>
+</table>
+<h3>Video Encoding Standard</h3>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Recommended</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Video codec</td>
+<td>H.264 High Profile</td>
+</tr>
+<tr>
+<td>Audio codec</td>
+<td>AAC</td>
+</tr>
+<tr>
+<td>Audio level</td>
+<td>-14 LUFS</td>
+</tr>
+<tr>
+<td>Container</td>
+<td>MP4</td>
+</tr>
+<tr>
+<td>Frame rate</td>
+<td>30fps</td>
+</tr>
+<tr>
+<td>Color space</td>
+<td>Rec. 709</td>
+</tr>
+<tr>
+<td>Bitrate (1080p)</td>
+<td>8-12 Mbps</td>
+</tr>
+</tbody>
+</table>
+<h3>Aspect Ratio Master Chart</h3>
+<table>
+<thead>
+<tr>
+<th>Ratio</th>
+<th>Dimensions</th>
+<th>Used By</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>16:9</td>
+<td>1920×1080</td>
+<td>YouTube, Google Display, LinkedIn Landscape</td>
+</tr>
+<tr>
+<td>9:16</td>
+<td>1080×1920</td>
+<td>TikTok, Reels, Shorts, Stories</td>
+</tr>
+<tr>
+<td>4:5</td>
+<td>1080×1350</td>
+<td>Meta Feed (preferred)</td>
+</tr>
+<tr>
+<td>1:1</td>
+<td>1080×1080</td>
+<td>Meta Feed, LinkedIn, Carousel</td>
+</tr>
+<tr>
+<td>1.91:1</td>
+<td>1200×628</td>
+<td>Google PMax, LinkedIn Single Image</td>
+</tr>
+<tr>
+<td>4:1</td>
+<td>1200×300</td>
+<td>Google Logo (landscape)</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+
+    </div>
+
+    <script>
+        const tabs = document.querySelectorAll('.tab-btn');
+        const contents = document.querySelectorAll('.platform-content');
+
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                const target = tab.getAttribute('data-target');
+                tabs.forEach(t => t.classList.remove('active'));
+                contents.forEach(c => c.classList.remove('active'));
+                tab.classList.add('active');
+                document.getElementById(target).classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>
